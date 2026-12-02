@@ -1,0 +1,26 @@
+/* Bil-emojin pekar åt vänster på de flesta plattformar, så den kör höger → vänster */
+.konami-car {
+  position: fixed;
+  bottom: 12vh;
+  left: 100vw;
+  z-index: 2000;
+  font-size: 72px;
+  line-height: 1;
+  pointer-events: none;
+  animation: konamiDrive 3s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@keyframes konamiDrive {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  45% {
+    transform: translateX(calc(-50vw - 36px)) rotate(-4deg);
+  }
+  55% {
+    transform: translateX(calc(-55vw - 36px)) rotate(3deg);
+  }
+  100% {
+    transform: translateX(calc(-100vw - 120px)) rotate(0deg);
+  }
+}

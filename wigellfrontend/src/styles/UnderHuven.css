@@ -1,0 +1,134 @@
+.under-huven {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.uh-intro {
+  max-width: 760px;
+  line-height: 1.7;
+}
+
+.under-huven h2 {
+  margin-top: 36px;
+}
+
+/* ===== FLÖDESDIAGRAM ===== */
+.flow {
+  display: flex;
+  align-items: stretch;
+  margin: 16px 0 8px;
+}
+
+.flow-step {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.flow-node {
+  flex: 1;
+  align-self: stretch;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.flow-node-pi {
+  border: 2px solid #c51a4a; /* hallon-röd för Raspberry Pi */
+  background: #fff6f8;
+}
+
+.flow-icon {
+  display: block;
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.flow-node strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.flow-node p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+/* Pil mellan boxar: → på desktop, ↓ på mindre skärmar */
+.flow-arrow {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  font-size: 22px;
+  color: #888;
+}
+
+.flow-arrow::before {
+  content: '→';
+}
+
+.uh-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.uh-legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #c51a4a;
+  background: #fff6f8;
+  border-radius: 4px;
+}
+
+.uh-stack {
+  line-height: 1.9;
+  padding-left: 20px;
+}
+
+/* ===== SURFPLATTA (≤ 1024px): flödet blir vertikalt ===== */
+@media (max-width: 1024px) {
+  .flow {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .flow-step {
+    flex-direction: column;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .flow-node {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .flow-arrow {
+    padding: 4px 0;
+  }
+
+  .flow-arrow::before {
+    content: '↓';
+  }
+}
+
+/* ===== MOBIL (≤ 640px) ===== */
+@media (max-width: 640px) {
+  .under-huven h1 {
+    font-size: 1.6rem;
+  }
+
+  .flow-node {
+    padding: 12px 10px;
+  }
+}

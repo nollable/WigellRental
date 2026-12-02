@@ -12,6 +12,32 @@ export default function Home() {
       >
         <h1>Välkommen till Wigell Biluthyrning!</h1>
 
+        <div
+          style={{
+            maxWidth: '420px',
+            margin: '24px auto 32px',
+            padding: '18px 20px',
+            background: '#f0f6ff',
+            border: '1px solid #c9dcff',
+            borderRadius: '12px',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.06)',
+            lineHeight: 1.6,
+          }}
+        >
+          <strong>🔑 Vill du testa sajten?</strong>
+          <p style={{ margin: '8px 0' }}>
+            Logga in med vårt demokonto i menyn:
+          </p>
+          <p style={{ margin: 0 }}>
+            Användarnamn: <code>demo123</code>
+            <br />
+            Lösenord: <code>demo123</code>
+          </p>
+          <p style={{ margin: '10px 0 0', fontSize: '13px', opacity: 0.7 }}>
+            Var snäll mot bilarna. Och mot andra som testar.
+          </p>
+        </div>
+
         <p>
           För fem år sedan hände något historiskt. Inte lika stort som när
           hjulet uppfanns – men ändå tillräckligt viktigt för att

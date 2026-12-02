@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Navigation from '../components/Navigation'
-import Ads from '../components/Ads'
+import Promos from '../components/Promos'
+import KonamiCar from '../components/KonamiCar'
 import '../layout.css'
 import '../styles/MainLayout.css'
 import '../styles/Responsive.css'
@@ -37,8 +38,10 @@ export default function MainLayout({ children }) {
 
       <main className="layout-content page-anim">{children}</main>
 
-      <aside className="layout-ads ads-fade">
-        <Ads />
+      <KonamiCar />
+
+      <aside className="layout-promo promo-fade">
+        <Promos />
       </aside>
     </div>
   )
