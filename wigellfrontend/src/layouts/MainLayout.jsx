@@ -1,17 +1,37 @@
+import { useState } from 'react'
 import Navigation from '../components/Navigation'
 import Ads from '../components/Ads'
 import '../layout.css'
 import '../styles/MainLayout.css'
+import '../styles/Responsive.css'
 
 export default function MainLayout({ children }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  // Stäng mobilmenyn när man klickar på en länk
+  const handleNavClick = (e) => {
+    if (e.target.closest('a')) setMenuOpen(false)
+  }
+
   return (
     <div className="layout-container">
       <header className="layout-header header-fade">
         <img src="/KoncernLogga.png" alt="Wigell logga" />
         <h1>WigellRentals</h1>
+        <button
+          className="menu-toggle"
+          aria-label="Meny"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? '✕' : '☰'}
+        </button>
       </header>
 
-      <aside className="layout-nav nav-fade">
+      <aside
+        className={`layout-nav nav-fade${menuOpen ? ' open' : ''}`}
+        onClick={handleNavClick}
+      >
         <Navigation />
       </aside>
 

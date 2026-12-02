@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Backend (lokal dev)" type="Application" factoryName="Application">
+    <envs>
+      <env name="MYSQL_ROOT_PASSWORD" value="dev" />
+      <env name="SPRING_DATASOURCE_URL" value="jdbc:mysql://localhost:3307/rental?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="com.wigell.Main" />
+    <module name="WigellkoncernenCarRental" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,193 @@
+/* ===========================================
+   RESPONSIV DESIGN – surfplatta & mobil
+   Laddas sist i MainLayout så att reglerna här
+   skriver över desktop-stilarna.
+   =========================================== */
+
+/* Hamburgerknappen syns bara på mobil */
+.menu-toggle {
+  display: none;
+}
+
+/* Modaler får aldrig bli bredare/högre än skärmen */
+.layout-container .modal,
+.layout-container .addcar-modal,
+.layout-container .edit-car-modal {
+  max-width: 92vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* Kort och formulär krymper vid behov */
+.layout-container .car-card,
+.layout-container .register-box {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ===========================================
+   SURFPLATTA (≤ 1024px)
+   =========================================== */
+@media (max-width: 1024px) {
+  .layout-container {
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: 90px auto auto;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .layout-header {
+    grid-column: 1 / -1;
+  }
+
+  /* Annonserna flyttas ner under innehållet */
+  .layout-ads {
+    grid-column: 1 / -1;
+    border-left: none;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  .layout-ads > * {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .layout-content {
+    padding: 20px;
+    min-width: 0; /* låter tabeller scrolla istället för att spräcka layouten */
+  }
+
+  .layout-nav ul {
+    padding-left: 8px;
+  }
+
+  /* Tabeller scrollar i sidled */
+  .layout-container .admin-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ===========================================
+   MOBIL (≤ 640px)
+   =========================================== */
+@media (max-width: 640px) {
+  .layout-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  /* Header */
+  .layout-header {
+    position: relative;
+    padding: 10px 56px;
+    gap: 10px;
+  }
+
+  .layout-header img {
+    height: 40px;
+  }
+
+  .layout-header h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+
+  .menu-toggle {
+    display: block;
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 22px;
+    line-height: 1;
+    padding: 8px 12px;
+  }
+
+  /* Navigation: dold tills man öppnar menyn */
+  .layout-nav {
+    display: none;
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 10px 16px 20px;
+  }
+
+  .layout-nav.open {
+    display: block;
+  }
+
+  .layout-nav li {
+    margin: 10px 0;
+  }
+
+  .layout-nav li:hover {
+    transform: none;
+  }
+
+  .layout-content {
+    padding: 14px;
+  }
+
+  .layout-content::before {
+    background-size: 80%;
+  }
+
+  /* Tabeller: tätare */
+  .layout-container .admin-table {
+    font-size: 13px;
+  }
+
+  .layout-container .admin-table th,
+  .layout-container .admin-table td {
+    padding: 10px 12px;
+  }
+
+  .layout-container .action-btn {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  /* Modaler */
+  .layout-container .modal,
+  .layout-container .addcar-modal,
+  .layout-container .edit-car-modal {
+    padding: 18px;
+  }
+
+  .layout-container .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Bilkort & bokningar */
+  .layout-container .car-list {
+    justify-content: center;
+  }
+
+  .layout-container .car-card {
+    width: 100%;
+  }
+
+  .layout-content .bookings-list {
+    grid-template-columns: 1fr;
+  }
+
+  .layout-content img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Formulär (registrering m.m.) */
+  .layout-container .register-box {
+    width: 100%;
+  }
+
+  /* 16px förhindrar att iOS zoomar in vid fokus på inputs */
+  .layout-container input,
+  .layout-container select,
+  .layout-container textarea {
+    font-size: 16px;
+  }
+}

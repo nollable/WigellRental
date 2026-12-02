@@ -1,0 +1,18 @@
+# Lokal utveckling: bara databasen. Backend körs i IntelliJ, frontend med `npm run dev`.
+# Port 3307 på värden för att inte krocka med en lokalt installerad MySQL på 3306.
+# Starta: docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: mysql:8
+    container_name: wigell-db-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: dev
+      MYSQL_DATABASE: rental
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+      - db_data_dev:/var/lib/mysql
+
+volumes:
+  db_data_dev:
