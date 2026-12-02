@@ -1,5 +1,8 @@
 package com.wigell.controllers;
 
+import com.wigell.dto.BookingResponse;
+import com.wigell.dto.CreateBookingRequest;
+import com.wigell.dto.UpdateBookingRequest;
 import com.wigell.entities.Booking;
 import com.wigell.entities.User;
 import com.wigell.services.BookingService;
@@ -16,7 +19,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/bookings")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class BookingController {
 
     private static final Logger logger = LoggerFactory.getLogger(BookingController.class);
@@ -34,9 +36,9 @@ public class BookingController {
     //Testad
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping
-    public ResponseEntity<List<Booking>> getAllBookings() {
+    public ResponseEntity<List<BookingResponse>> getAllBookings() {
         List<Booking> bookings = bookingService.getAllBookings();
-        return ResponseEntity.ok(bookings);
+        return ResponseEntity.ok(toResponses(bookings));
     }
 
     /**
@@ -46,12 +48,12 @@ public class BookingController {
     //Testad
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Booking>> getBookingsForUser(@PathVariable Long userId) {
+    public ResponseEntity<List<BookingResponse>> getBookingsForUser(@PathVariable Long userId) {
         List<Booking> bookings = bookingService.getMyOrders(userId);
         if (bookings.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(bookings);
+        return ResponseEntity.ok(toResponses(bookings));
     }
 
     /**
@@ -62,7 +64,7 @@ public class BookingController {
     //Testad
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
-    public ResponseEntity<List<Booking>> getMyBookings(
+    public ResponseEntity<List<BookingResponse>> getMyBookings(
             @AuthenticationPrincipal User currentUser) {
 
         Long userId = currentUser.getId();
@@ -71,7 +73,7 @@ public class BookingController {
         if (bookings.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(bookings);
+        return ResponseEntity.ok(toResponses(bookings));
     }
     /**
      * Hämtar alla aktiva bokningar.
@@ -81,9 +83,9 @@ public class BookingController {
     //Testad
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/active")
-    public ResponseEntity<List<Booking>> getActiveBookings() {
+    public ResponseEntity<List<BookingResponse>> getActiveBookings() {
         List<Booking> activeBookings = bookingService.getActiveBookings();
-        return ResponseEntity.ok(activeBookings);
+        return ResponseEntity.ok(toResponses(activeBookings));
     }
 
     /**
@@ -96,8 +98,9 @@ public class BookingController {
     )
     @GetMapping("/{id}")
     //Testad
-    public ResponseEntity<Booking> getBookingById(@PathVariable Long id) {
+    public ResponseEntity<BookingResponse> getBookingById(@PathVariable Long id) {
         return bookingService.getBookingById(id)
+                .map(BookingResponse::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
@@ -105,8 +108,10 @@ public class BookingController {
     /**
      * Skapar en ny bokning (order av bil).
      *
-     * @param bookingRequest Bokningsobjektet som ska sparas.
-     * @return ResponseEntity med HTTP-status 201 CREATED vid lyckad bokning,
+     * userId tas alltid från den inloggade användaren, aldrig från klienten.
+     *
+     * @param bookingRequest Bil och datum för bokningen.
+     * @return ResponseEntity med HTTP-status 201 CREATED och den skapade bokningen,
      * Status 404 om bilens id inte hittas
      * annars INTERNAL_SERVER_ERROR vid fel.
      */
@@ -114,13 +119,11 @@ public class BookingController {
     @PostMapping
     public ResponseEntity<?> orderCar(
             @AuthenticationPrincipal User currentUser,
-            @RequestBody Booking bookingRequest) {
-
-        bookingRequest.setUserId(currentUser.getId());
+            @RequestBody CreateBookingRequest bookingRequest) {
 
         try {
-            bookingService.orderCar(bookingRequest);
-            return ResponseEntity.status(HttpStatus.CREATED).build();
+            Booking created = bookingService.orderCar(currentUser.getId(), bookingRequest);
+            return ResponseEntity.status(HttpStatus.CREATED).body(BookingResponse.from(created));
         } catch (IllegalArgumentException e) {
             String msg = e.getMessage();
             HttpStatus status = msg.contains("not found")
@@ -146,11 +149,11 @@ public class BookingController {
      */
     //Testad
     @PutMapping("/{id}")
-    public ResponseEntity<Booking> updateOrder(@PathVariable long id, @RequestBody Booking bookingDetails) {
+    public ResponseEntity<BookingResponse> updateOrder(@PathVariable long id, @RequestBody UpdateBookingRequest bookingDetails) {
         try {
             Booking updatedBooking = bookingService.updateOrder(id, bookingDetails);
             if (updatedBooking != null) {
-                return new ResponseEntity<>(updatedBooking, HttpStatus.OK);
+                return new ResponseEntity<>(BookingResponse.from(updatedBooking), HttpStatus.OK);
             } else {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
@@ -168,11 +171,11 @@ public class BookingController {
      */
     //Testad
     @PutMapping("/return/{id}")
-    public ResponseEntity<Booking> returnCar(@PathVariable long id) {
+    public ResponseEntity<BookingResponse> returnCar(@PathVariable long id) {
         try {
             Booking returnedBooking = bookingService.returnCar(id);
             if (returnedBooking != null) {
-                return new ResponseEntity<>(returnedBooking, HttpStatus.OK);
+                return new ResponseEntity<>(BookingResponse.from(returnedBooking), HttpStatus.OK);
             } else {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
@@ -198,5 +201,9 @@ public class BookingController {
             logger.error("Fel vid borttagning av bokning med id {}: {}", id, e.getMessage(), e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private static List<BookingResponse> toResponses(List<Booking> bookings) {
+        return bookings.stream().map(BookingResponse::from).toList();
     }
 }

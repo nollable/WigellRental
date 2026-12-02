@@ -3,6 +3,8 @@ package com.wigell.services;
 import com.wigell.dao.BookingRepo;
 import com.wigell.dao.CarRepo;
 import com.wigell.dao.UserRepo;
+import com.wigell.dto.CreateBookingRequest;
+import com.wigell.dto.UpdateBookingRequest;
 import com.wigell.entities.Booking;
 import com.wigell.entities.Car;
 import com.wigell.entities.User;
@@ -47,26 +49,27 @@ public class BookingService {
      * Skapar en ny bokning (order av bil).
      * Kontrollerar att både kund och bil finns innan en ny bokning görs.
      *
-     * @param booking Bokningsobjekt med nödvändig information.
+     * @param userId  Id för den inloggade användaren som bokar (tas från principal, aldrig från klienten).
+     * @param request Bil och datum för bokningen.
      * @return Det sparade bokningsobjektet.
      * @throws IllegalArgumentException om kund eller bil inte hittas.
      */
     @Transactional
-    public Booking orderCar(Booking booking) {
+    public Booking orderCar(Long userId, CreateBookingRequest request) {
       /*  Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         System.out.println("Auth principal: " + auth.getName() + " authorities:" + auth.getAuthorities());
 */
         // Använder direkt Optional-varianten om findById returnerar Optional
-        Optional<User> optionalUser = userRepo.findById(booking.getUserId());
-        Optional<Car> optionalCar = carRepo.findById(booking.getCarId());
+        Optional<User> optionalUser = userRepo.findById(userId);
+        Optional<Car> optionalCar = carRepo.findById(request.carId());
 
         if (optionalUser.isEmpty()) {
-            logger.error("User not found: id={}", booking.getUserId());
-            throw new IllegalArgumentException("User " + booking.getUserId() + " not found");
+            logger.error("User not found: id={}", userId);
+            throw new IllegalArgumentException("User " + userId + " not found");
         }
         if (optionalCar.isEmpty()) {
-            logger.error("Car not found: id={}", booking.getCarId());
-            throw new IllegalArgumentException("Car " +  booking.getCarId() + " not found");
+            logger.error("Car not found: id={}", request.carId());
+            throw new IllegalArgumentException("Car " +  request.carId() + " not found");
         }
 
         User user = optionalUser.get();
@@ -77,8 +80,8 @@ public class BookingService {
         car.setBooked(true);
 
         // Skapa ny bokning
-        Booking newBooking = new Booking(booking.getFromDate(), booking.getToDate(),
-                booking.getUserId(), booking.getCarId(), true);
+        Booking newBooking = new Booking(request.fromDate(), request.toDate(),
+                userId, request.carId(), true);
 
         userRepo.save(user);
         carRepo.save(car);
@@ -96,27 +99,27 @@ public class BookingService {
      * @return Den uppdaterade bokningen eller null om bokningen inte hittas.
      */
     @Transactional
-    public Booking updateOrder(long id, Booking bookingDetails) {
+    public Booking updateOrder(long id, UpdateBookingRequest bookingDetails) {
         Optional<Booking> optionalBooking = bookingRepo.findById(id);
 
         if (optionalBooking.isPresent()) {
             Booking existingBooking = optionalBooking.get();
 
             // Uppdatera endast de fält som skickas med (kontrollera eventuella null-värden)
-            if (bookingDetails.getFromDate() != null) {
-                existingBooking.setFromDate(bookingDetails.getFromDate());
+            if (bookingDetails.fromDate() != null) {
+                existingBooking.setFromDate(bookingDetails.fromDate());
             }
-            if (bookingDetails.getToDate() != null) {
-                existingBooking.setToDate(bookingDetails.getToDate());
+            if (bookingDetails.toDate() != null) {
+                existingBooking.setToDate(bookingDetails.toDate());
             }
-            if (bookingDetails.getUserId() != null && bookingDetails.getUserId() != 0) {
-                existingBooking.setUserId(bookingDetails.getUserId());
+            if (bookingDetails.userId() != null && bookingDetails.userId() != 0) {
+                existingBooking.setUserId(bookingDetails.userId());
             }
-            if (bookingDetails.getCarId() != null && bookingDetails.getCarId() != 0) {
-                existingBooking.setCarId(bookingDetails.getCarId());
+            if (bookingDetails.carId() != null && bookingDetails.carId() != 0) {
+                existingBooking.setCarId(bookingDetails.carId());
             }
             // Uppdatera active-flaggans värde (boolean)
-            existingBooking.setActive(bookingDetails.isActive());
+            existingBooking.setActive(bookingDetails.active());
 
             Booking updatedBooking = bookingRepo.save(existingBooking);
             logger.info("Booking updated: id={}", updatedBooking.getId());

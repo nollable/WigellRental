@@ -45,9 +45,19 @@ export default function EditUserModal({ user, onClose, onUpdated, isAdmin }) {
     e.preventDefault()
 
     const body = {
-      ...form,
-      role: isAdmin ? form.role : user.role,
-      password: form.password === '' ? user.password : form.password,
+      firstName: form.firstName,
+      lastName: form.lastName,
+      username: form.username,
+      phone: form.phone,
+      email: form.email,
+    }
+    // Tomt lösenordsfält = ingen ändring, så då skickas inget lösenord alls
+    if (form.password !== '') {
+      body.password = form.password
+    }
+    // Bara admin får ändra roll (backend ignorerar den annars)
+    if (isAdmin) {
+      body.role = form.role
     }
 
     const res = await fetch(`/api/v1/users/${user.id}`, {
