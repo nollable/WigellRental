@@ -12,12 +12,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
-import java.util.Collections;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -45,7 +39,7 @@ public class SecurityConfig {
      * Inkluderar:
      * - Öppen åtkomst till landingssidan ("/")
      * - CSRF-inaktivering (för API-baserade lösningar, var försiktig i produktion)
-     * - CORS-konfiguration
+     * - CORS-konfiguration (endast i profilen dev)
      * - Specifika regler för API-endpoints
      * - HTTP Basic Authentication
      */
@@ -53,7 +47,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                // Använder bönan corsConfigurationSource om den finns (bara i profilen dev, se DevCorsConfig).
+                // I produktion ligger frontend och backend på samma origin bakom nginx, så ingen CORS behövs.
+                .cors(withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
                         // Öppna endpoints eller endpoints som har metodkontroll
                         .requestMatchers(HttpMethod.GET, "/api/v1/").permitAll() //Finns tillgänglig om någon vill bygga en landing page, ej skapad
@@ -85,26 +81,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .httpBasic(basic -> basic.authenticationEntryPoint((request, response, authException) ->
-                response.sendError(401, "Unauthorized")))
-                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+                response.sendError(401, "Unauthorized")));
 
         return http.build();
-    }
-
-    /**
-     * Konfigurerar CORS för att hantera cross-origin-förfrågningar.
-     */
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowCredentials(true);
-        configuration.setAllowedOriginPatterns(Collections.singletonList("*")); // Justera den till din applikations behov (kan även hämtas från properties)
-        configuration.setAllowedHeaders(Arrays.asList("Origin", "Content-Type", "Accept", "Authorization"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-
-        return source;
     }
 }

@@ -18,7 +18,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/cars")
-@CrossOrigin(origins = {"http://127.0.0.1:5500"}, allowCredentials = "true")
 public class CarController {
 
     private final CarService carService;
