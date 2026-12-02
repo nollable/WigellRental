@@ -1,3 +1,5 @@
+import { format } from 'date-fns'
+import { getErrorMessage } from '../utils/apiError'
 import '../styles/CarCard.css'
 
 export default function CarCard({
@@ -15,11 +17,13 @@ export default function CarCard({
       return
     }
 
-    // userId skickas inte; backend tar det från den inloggade användaren
+    // userId skickas inte; backend tar det från den inloggade användaren.
+    // Datumen formateras i lokal tid. toISOString() ger UTC, så "idag" valt i Sverige
+    // kunde bli gårdagens datum och nekas av backenden.
     const bookingRequest = {
       carId: car.id,
-      fromDate: startDate.toISOString().slice(0, 10),
-      toDate: endDate.toISOString().slice(0, 10),
+      fromDate: format(startDate, 'yyyy-MM-dd'),
+      toDate: format(endDate, 'yyyy-MM-dd'),
     }
 
     const res = await fetch('/api/v1/bookings', {
@@ -32,7 +36,7 @@ export default function CarCard({
     })
 
     if (!res.ok) {
-      alert('Bokning misslyckades')
+      alert(await getErrorMessage(res, 'Bokning misslyckades'))
       return
     }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getErrorMessage } from '../utils/apiError'
 import '../styles/AddUserModal.css'
 
 export default function AddUserModal({ onClose, onAdded }) {
@@ -45,7 +46,7 @@ export default function AddUserModal({ onClose, onAdded }) {
       await onAdded()
       onClose()
     } else {
-      alert('Kunde inte skapa användaren.')
+      alert(await getErrorMessage(res, 'Kunde inte skapa användaren.'))
     }
   }
 

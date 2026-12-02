@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DatePicker from 'react-datepicker'
+import { format } from 'date-fns'
 import 'react-datepicker/dist/react-datepicker.css'
 import CarCard from '../components/CarCard'
 import '../styles/BookCar.css'
@@ -14,8 +15,9 @@ export default function BookCar() {
 
   // Hämta lediga bilar från BACKEND när två datum valts
   async function fetchAvailableCars(start, end) {
-    const from = start.toISOString().split('T')[0]
-    const to = end.toISOString().split('T')[0]
+    // Lokal tid, inte UTC (toISOString() kan ge gårdagens datum)
+    const from = format(start, 'yyyy-MM-dd')
+    const to = format(end, 'yyyy-MM-dd')
 
     try {
       const response = await fetch(

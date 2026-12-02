@@ -14,7 +14,14 @@ public interface UserRepo extends JpaRepository<User, Long> {
          */
         Optional<User> findByUsername(String username);
 
-        // Här kan du lägga till fler metoder om det behövs, exempelvis:
-        // Optional<User> findByEmail(String email);
+        // Används för att upptäcka dubbletter innan en användare sparas.
+        boolean existsByUsername(String username);
+
+        boolean existsByEmail(String email);
+
+        // Samma kontroll vid uppdatering, men användaren själv räknas inte som dubblett.
+        boolean existsByUsernameAndIdNot(String username, Long id);
+
+        boolean existsByEmailAndIdNot(String email, Long id);
 }
 

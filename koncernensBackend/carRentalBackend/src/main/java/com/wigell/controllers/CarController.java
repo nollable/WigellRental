@@ -4,6 +4,7 @@ import com.wigell.entities.Car;
 import com.wigell.services.BookingService;
 import com.wigell.services.CarService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,8 +14,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/cars")
@@ -47,9 +46,7 @@ public class CarController {
     //Testad
     @GetMapping("/{id}")
     public ResponseEntity<Car> getCar(@PathVariable Long id) {
-        Optional<Car> carOptional = carService.getCar(id);
-        return carOptional.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        return ResponseEntity.ok(carService.getCar(id));
     }
 
     /**
@@ -81,8 +78,9 @@ public class CarController {
 */
 
 // tillagd av mig - andreas
+// Saknade eller ogiltiga fält (t.ex. price=abc) ger 400 via GlobalExceptionHandler.
 @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-public ResponseEntity<?> updateCar(
+public ResponseEntity<Car> updateCar(
         @PathVariable Long id,
         @RequestParam("name") String name,
         @RequestParam("model") String model,
@@ -93,54 +91,32 @@ public ResponseEntity<?> updateCar(
         @RequestParam("price") double price,
         @RequestParam("booked") boolean booked
 ) {
-    try {
-        Car car = new Car();
-        car.setId(id);
-        car.setName(name);
-        car.setModel(model);
-        car.setFeature1(feature1);
-        car.setFeature2(feature2);
-        car.setFeature3(feature3);
-        car.setType(type);
-        car.setPrice(price);
-        car.setBooked(booked);
+    Car car = new Car();
+    car.setId(id);
+    car.setName(name);
+    car.setModel(model);
+    car.setFeature1(feature1);
+    car.setFeature2(feature2);
+    car.setFeature3(feature3);
+    car.setType(type);
+    car.setPrice(price);
+    car.setBooked(booked);
 
-        Car updated = carService.updateCar(car);
-        return ResponseEntity.ok(updated);
-
-    } catch (IllegalArgumentException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", e.getMessage()));
-    } catch (Exception e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Ett internt fel uppstod"));
-    }
+    Car updated = carService.updateCar(car);
+    return ResponseEntity.ok(updated);
 }
 
 
     /**
      * Tar bort en bil baserat på id.
      * Returnerar 204 No Content om lyckat,
-     * 404 Not Found om bilen inte finns,
-     * 500 Internal Server Error vid övriga fel.
+     * 404 Not Found om bilen inte finns.
      */
     //Testad
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteCar(@PathVariable Long id) {
-        try {
-            carService.deleteCarById(id);
-            return ResponseEntity.noContent().build();
-        } catch (IllegalArgumentException e) {
-            // Service kastar IllegalArgumentException("Car with id X not found")
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (Exception e) {
-            // Oväntat fel
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Ett internt fel uppstod"));
-        }
+    public ResponseEntity<Void> deleteCar(@PathVariable Long id) {
+        carService.deleteCarById(id);
+        return ResponseEntity.noContent().build();
     }
 
     /**
@@ -170,16 +146,17 @@ public ResponseEntity<?> updateCar(
 
 
 
+    /**
+     * Hämtar bilar som är lediga under perioden (datum som ÅÅÅÅ-MM-DD).
+     * 400 om ett datum saknas, har fel format eller om from ligger efter to.
+     */
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/available")
     public ResponseEntity<List<Car>> getAvailableCars(
-            @RequestParam String from,
-            @RequestParam String to
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
-        LocalDate fromDate = LocalDate.parse(from);
-        LocalDate toDate = LocalDate.parse(to);
-
-        List<Car> availableCars = bookingService.getAvailableCars(fromDate, toDate);
+        List<Car> availableCars = bookingService.getAvailableCars(from, to);
         return ResponseEntity.ok(availableCars);
     }
 

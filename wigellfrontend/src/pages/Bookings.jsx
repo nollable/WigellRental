@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
+import { getErrorMessage } from '../utils/apiError'
 import '../styles/Bookings.css'
 
 export default function Bookings() {
   const [bookings, setBookings] = useState([])
   const [cars, setCars] = useState({})
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [sortOrder, setSortOrder] = useState('none')
 
   const auth = localStorage.getItem('auth')
@@ -22,16 +24,19 @@ export default function Bookings() {
           }
         )
 
+        // Inga bokningar ger 200 med en tom lista, så !ok betyder ett riktigt fel
         if (!response.ok) {
-          console.error('Kunde inte hämta bokningar')
-          setLoading(false)
+          setError(
+            await getErrorMessage(response, 'Kunde inte hämta dina bokningar.')
+          )
           return
         }
 
         const data = await response.json()
         setBookings(data)
-      } catch (error) {
-        console.error('Fel vid hämtning av bokningar:', error)
+      } catch (err) {
+        console.error('Fel vid hämtning av bokningar:', err)
+        setError('Kunde inte hämta dina bokningar.')
       } finally {
         setLoading(false)
       }
@@ -99,7 +104,8 @@ export default function Bookings() {
       <div className="bookings-page">
         <h1>Mina bokningar</h1>
 
-        {bookings.length === 0 && <p>Du har inga bokningar.</p>}
+        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {!error && bookings.length === 0 && <p>Du har inga bokningar.</p>}
 
         <div className="sort-buttons">
           <button onClick={() => setSortOrder('active')}>Aktiva först</button>

@@ -111,13 +111,31 @@ docker compose -f docker-compose.dev.yml up -d
 
 Alla routes ligger under `/api/v1`. Autentiseringen är HTTP Basic idag: frontenden kontrollerar inloggningen mot `/auth/login`, sparar Basic-uppgifterna i localStorage och skickar dem med varje anrop.
 
+### Fel
+
+Alla fel returneras som [ProblemDetail](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`) med `status`, `title` och `detail`. `detail` är skrivet för att kunna visas för användaren.
+
+```json
+{ "type": "about:blank", "title": "Conflict", "status": 409,
+  "detail": "Användarnamnet är upptaget.", "instance": "/api/v1/users" }
+```
+
+| Status | När |
+|---|---|
+| 400 | Valideringsfel, felaktig JSON, ogiltiga eller saknade parametrar. Valideringsfel har också `errors: [{ "field", "message" }]` |
+| 401 | Ingen eller felaktig inloggning |
+| 403 | Inloggad men saknar behörighet |
+| 404 | Resursen (id:t) finns inte |
+| 409 | Användarnamnet eller e-postadressen används redan |
+| 500 | Oväntat fel. Svaret innehåller inga interna detaljer; stacktracen finns i backendens logg |
+
 ### Cars
 
 | Metod | Route | Behörighet | Beskrivning |
 |---|---|---|---|
 | GET | `/cars` | Öppen | Alla bilar |
 | GET | `/cars/{id}` | Inloggad | En bil |
-| GET | `/cars/available?from=&to=` | Inloggad | Bilar utan aktiv bokning som överlappar perioden |
+| GET | `/cars/available?from=&to=` | Inloggad | Bilar utan aktiv bokning som överlappar perioden. Datum som `ÅÅÅÅ-MM-DD`; 400 om from är efter to |
 | POST | `/cars` | Admin | Ny bil. Multipart med valfri bild |
 | PUT | `/cars/{id}` | Admin | Uppdatera bilens uppgifter. Multipart, utan bild |
 | DELETE | `/cars/{id}` | Admin | Ta bort en bil |
@@ -128,10 +146,10 @@ Alla routes ligger under `/api/v1`. Autentiseringen är HTTP Basic idag: fronten
 |---|---|---|---|
 | GET | `/bookings` | Admin | Alla bokningar |
 | GET | `/bookings/active` | Admin | Aktiva bokningar |
-| GET | `/bookings/me` | Inloggad | Mina bokningar. 404 om det inte finns några |
-| GET | `/bookings/user/{userId}` | Admin | En användares bokningar. 404 om det inte finns några |
-| GET | `/bookings/{id}` | Ägaren eller admin | En bokning |
-| POST | `/bookings` | Bara `ROLE_USER` | Boka en bil. userId tas från inloggningen. En admin kan inte boka |
+| GET | `/bookings/me` | Inloggad | Mina bokningar. Tom lista om det inte finns några |
+| GET | `/bookings/user/{userId}` | Admin | En användares bokningar. Tom lista om det inte finns några, 404 om användaren inte finns |
+| GET | `/bookings/{id}` | Ägaren eller admin | En bokning. 404 om den inte finns, 403 om den tillhör någon annan |
+| POST | `/bookings` | Bara `ROLE_USER` | Boka en bil. userId tas från inloggningen. En admin kan inte boka. `fromDate` får inte ligga i det förflutna och inte efter `toDate` |
 | PUT | `/bookings/{id}` | Admin | Ändra datum, användare, bil och aktiv-flagga |
 | PUT | `/bookings/return/{id}` | Admin | Markera som returnerad: bokningen blir inaktiv och bilen ledig |
 | DELETE | `/bookings/{id}` | Admin | Ta bort en bokning |
@@ -142,8 +160,8 @@ Alla routes ligger under `/api/v1`. Autentiseringen är HTTP Basic idag: fronten
 |---|---|---|---|
 | GET | `/users` | Admin | Alla användare |
 | GET | `/users/{id}` | Användaren själv eller admin | En användare |
-| POST | `/users` | Öppen | Registrering. Anonyma får alltid `ROLE_USER`. En inloggad admin kan välja `ROLE_USER` eller `ROLE_ADMIN` |
-| PUT | `/users/{id}` | Användaren själv eller admin | Uppdatera. Tomt lösenord betyder oförändrat. Bara admin kan ändra roll |
+| POST | `/users` | Öppen | Registrering. 201 med `Location`. Anonyma får alltid `ROLE_USER`. En inloggad admin kan välja `ROLE_USER` eller `ROLE_ADMIN`. Alla fält utom roll krävs, lösenord 8–72 tecken. 409 om användarnamnet eller e-postadressen redan används |
+| PUT | `/users/{id}` | Användaren själv eller admin | Uppdatera. Tomt lösenord betyder oförändrat, annars 8–72 tecken. Bara admin kan ändra roll. 409 vid upptaget användarnamn eller e-post |
 | DELETE | `/users/{id}` | Admin | Ta bort en användare |
 
 Lösenord, även hashar, finns aldrig med i något svar.
@@ -152,7 +170,7 @@ Lösenord, även hashar, finns aldrig med i något svar.
 
 | Metod | Route | Behörighet | Beskrivning |
 |---|---|---|---|
-| POST | `/auth/login` | Öppen | Tar `username` och `password`. Svarar med `id`, `username` och `isAdmin`, eller 401 |
+| POST | `/auth/login` | Öppen | Tar `username` och `password`. Svarar med `id`, `username` och `isAdmin`, 401 vid fel uppgifter eller 400 om ett fält saknas |
 
 ## Projektstruktur
 

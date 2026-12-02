@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { getErrorMessage } from '../utils/apiError'
 import '../styles/Register.css'
 
 export default function Register() {
@@ -32,7 +33,8 @@ export default function Register() {
       alert('Konto skapat!')
       navigate('/')
     } else {
-      alert('Kunde inte skapa konto.')
+      // T.ex. "Användarnamnet är upptaget." eller valideringsfel från backenden
+      alert(await getErrorMessage(res, 'Kunde inte skapa konto.'))
     }
   }
 
@@ -90,6 +92,7 @@ export default function Register() {
               type="password"
               value={form.password}
               onChange={handleChange}
+              minLength={8}
               required
             />
 

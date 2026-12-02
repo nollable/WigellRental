@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { getErrorMessage } from '../utils/apiError'
 
 export default function EditUserModal({ user, onClose, onUpdated, isAdmin }) {
   const [form, setForm] = useState({
@@ -73,7 +74,7 @@ export default function EditUserModal({ user, onClose, onUpdated, isAdmin }) {
       await onUpdated()
       onClose()
     } else {
-      alert('Kunde inte uppdatera användaren.')
+      alert(await getErrorMessage(res, 'Kunde inte uppdatera användaren.'))
     }
   }
 
