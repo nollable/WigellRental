@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./database.sql)",
+      "Read(./**/target/**)",
+      "Read(./**/dist/**)",
+      "Read(./**/node_modules/**)",
+      "Read(./Styleguide/**)",
+      "Read(./.env)",
+      "Read(./**/*.pem)",
+      "Bash(git push:*)"
+    ]
+  }
+}

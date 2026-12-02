@@ -36,9 +36,7 @@ services:
     environment:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-      # Övergång: den gamla imagen loggar in som root via denna. Tas bort i ett separat
-      # steg när den nya imagen (som använder DB_USER/DB_PASSWORD) kör stabilt.
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
     depends_on:
       db:
         condition: service_healthy
