@@ -4,6 +4,10 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: rental
+      # Applikationens egen användare. Skapas bara vid init av en tom volym;
+      # på en befintlig volym måste den skapas manuellt (CREATE USER/GRANT).
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
       - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
       - db_data:/var/lib/mysql
@@ -30,6 +34,10 @@ services:
   backend:
     image: ghcr.io/nollable/wigell-backend:latest
     environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # Övergång: den gamla imagen loggar in som root via denna. Tas bort i ett separat
+      # steg när den nya imagen (som använder DB_USER/DB_PASSWORD) kör stabilt.
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     depends_on:
       db:
@@ -47,7 +55,9 @@ services:
   frontend:
     image: ghcr.io/nollable/wigell-frontend:latest
     ports:
-      - '8090:8080'
+      # Bara loopback: cloudflared på värden når den via localhost:8090,
+      # men porten syns inte från resten av hemnätet.
+      - '127.0.0.1:8090:8080'
     depends_on:
       - backend
     networks:
@@ -66,8 +76,10 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     command: --interval 300 --label-enable --cleanup
+    # Eget nät med internetåtkomst för att nå ghcr.io. Containrarna styrs via
+    # Docker-socketen, så Watchtower behöver inte ligga på samma nät som appen.
     networks:
-      - internal_app
+      - updates
     restart: unless-stopped
 
 networks:
@@ -75,6 +87,10 @@ networks:
     name: public
   internal_app:
     name: internal_app
+    # Ingen väg ut: backend och databas kan varken nå internet eller hemnätet.
+    internal: true
+  updates:
+    name: updates
 
 volumes:
   db_data:

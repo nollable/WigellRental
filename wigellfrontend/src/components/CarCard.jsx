@@ -15,9 +15,9 @@ export default function CarCard({
       return
     }
 
+    // userId skickas inte; backend tar det från den inloggade användaren
     const bookingRequest = {
       carId: car.id,
-      userId: user.id,
       fromDate: startDate.toISOString().slice(0, 10),
       toDate: endDate.toISOString().slice(0, 10),
     }

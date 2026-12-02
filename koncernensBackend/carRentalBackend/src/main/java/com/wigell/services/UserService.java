@@ -3,10 +3,11 @@ package com.wigell.services;
 import com.wigell.dao.BookingRepo;
 import com.wigell.dao.UserRepo;
 import com.wigell.dto.BookingDTO;
+import com.wigell.dto.CreateUserRequest;
+import com.wigell.dto.UpdateUserRequest;
 import com.wigell.entities.Booking;
 import com.wigell.entities.User;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class UserService {
+
+    public static final String ROLE_USER = "ROLE_USER";
+    public static final String ROLE_ADMIN = "ROLE_ADMIN";
+    private static final Set<String> ALLOWED_ROLES = Set.of(ROLE_USER, ROLE_ADMIN);
 
     private final UserRepo userRepo;
     private final BookingRepo bookingRepo;
@@ -72,41 +78,62 @@ public class UserService {
 
     /**
      * Uppdaterar en befintlig användare med nya uppgifter.
-     * Vid uppdatering kommer det befintliga värdet för noOfOrders att bevaras.
+     * id och noOfOrders kan inte ändras via requesten.
      *
-     * Om ett nytt lösenord skickas med antas det vara i klartext och krypteras.
+     * Tomt eller saknat lösenord betyder ingen ändring; annars antas det vara klartext och hashas.
+     * Rollen ändras bara om anroparen är admin, och måste då vara ROLE_USER eller ROLE_ADMIN.
      *
-     * @param tempUser de uppdaterade uppgifterna för användaren.
-     * @return ResponseEntity med uppdaterad användare eller 404 om användaren inte hittas.
+     * @param id            användarens id.
+     * @param request       de uppdaterade uppgifterna.
+     * @param callerIsAdmin om anroparen är admin.
+     * @return den uppdaterade användaren, eller tom Optional om användaren inte finns.
+     * @throws IllegalArgumentException om en admin anger en ogiltig roll.
      */
-    public ResponseEntity<User> updateUser(User tempUser) {
-        Optional<User> optionalUser = userRepo.findById(tempUser.getId());
-        if (optionalUser.isPresent()) {
-            User user = optionalUser.get();
-            user.setFirstName(tempUser.getFirstName());
-            user.setLastName(tempUser.getLastName());
-            user.setUsername(tempUser.getUsername());
-            user.setPhone(tempUser.getPhone());
-            user.setEmail(tempUser.getEmail());
-            // Om lösenordet ändras, kryptera det nya lösenordet.
-            if (tempUser.getPassword() != null && !tempUser.getPassword().isEmpty()) {
-                String encodedPassword = passwordEncoder.encode(tempUser.getPassword());
-                user.setPassword(encodedPassword);
-            }
-            // noOfOrders bevaras från befintlig användare
-            final User updatedUser = userRepo.save(user);
-            return ResponseEntity.ok(updatedUser);
-        } else {
-            return ResponseEntity.notFound().build();
+    public Optional<User> updateUser(Long id, UpdateUserRequest request, boolean callerIsAdmin) {
+        Optional<User> optionalUser = userRepo.findById(id);
+        if (optionalUser.isEmpty()) {
+            return Optional.empty();
         }
+
+        User user = optionalUser.get();
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
+        user.setUsername(request.username());
+        user.setPhone(request.phone());
+        user.setEmail(request.email());
+
+        // Om lösenordet ändras, kryptera det nya lösenordet.
+        if (request.password() != null && !request.password().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
+
+        // Bara admin får ändra roll. Saknas rollen behålls den befintliga.
+        if (callerIsAdmin && request.role() != null && !request.role().isBlank()) {
+            user.setRole(validateRole(request.role()));
+        }
+
+        return Optional.of(userRepo.save(user));
+    }
+
+    /**
+     * Kontrollerar att rollen är en av de tillåtna och returnerar den.
+     */
+    private static String validateRole(String role) {
+        String trimmed = role.trim();
+        if (!ALLOWED_ROLES.contains(trimmed)) {
+            throw new IllegalArgumentException("Invalid role: " + role);
+        }
+        return trimmed;
     }
 
     /**
      * Lägger till en ny användare.
      * Lösenordet krypteras innan användaren sparas.
      *
-     * @param user det nya användarobjektet.
+     * @param request       uppgifterna för den nya användaren.
+     * @param callerIsAdmin om anroparen är en inloggad admin; bara då respekteras rollen i requesten.
      * @return det sparade användarobjektet.
+     * @throws IllegalArgumentException om obligatoriska fält saknas eller en admin anger en ogiltig roll.
      */
 /*    public User addUser(User user) {
         user.setNoOfOrders(0);
@@ -123,37 +150,41 @@ public class UserService {
     }
 
  */ // TILLAGD AV MIG - ANDREAS
-    public User addUser(User user) {
+    public User addUser(CreateUserRequest request, boolean callerIsAdmin) {
 
         // --- VALIDERA VIKTIGA FÄLT ---
-        if (user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+        if (request.username() == null || request.username().trim().isEmpty()) {
             throw new IllegalArgumentException("Username is required");
         }
 
-        if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+        if (request.password() == null || request.password().trim().isEmpty()) {
             throw new IllegalArgumentException("Password is required");
         }
 
-        if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
+        if (request.email() == null || request.email().trim().isEmpty()) {
             throw new IllegalArgumentException("Email is required");
         }
 
-        // --- DEFAULT ROLE ---
-        if (user.getRole() == null || user.getRole().trim().isEmpty()) {
-            user.setRole("ROLE_USER");
+        // --- ROLL ---
+        // Bara en inloggad admin får välja roll. Alla andra (även anonym registrering) blir ROLE_USER,
+        // oavsett vad som skickas.
+        String role = ROLE_USER;
+        if (callerIsAdmin && request.role() != null && !request.role().isBlank()) {
+            role = validateRole(request.role());
         }
 
-        // Om frontend skickar "ROLE_ADMIN" → låt den vara
-        // Om frontend skickar "ROLE_USER" → låt den vara
-        // Inget mer att göra här
-
-
-        // --- INITIALA FÄLT ---
-        user.setNoOfOrders(0);
-
-        // --- HASHA LÖSENORD ---
-        String encodedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(encodedPassword);
+        User user = new User(
+                request.firstName(),
+                request.lastName(),
+                request.username(),
+                request.phone(),
+                request.email(),
+                // --- HASHA LÖSENORD ---
+                passwordEncoder.encode(request.password()),
+                // --- INITIALA FÄLT ---
+                0,
+                role
+        );
 
         // --- SPARA I DATABAS ---
         return userRepo.save(user);

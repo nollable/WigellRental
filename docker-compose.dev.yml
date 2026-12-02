@@ -8,6 +8,10 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: dev
       MYSQL_DATABASE: rental
+      # Samma upplägg som produktionen: backenden loggar in med en egen användare, inte root.
+      # Skapas bara vid init av en tom volym (docker compose -f docker-compose.dev.yml down -v).
+      MYSQL_USER: wigell
+      MYSQL_PASSWORD: dev
     ports:
       - "3307:3306"
     volumes:
