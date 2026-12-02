@@ -208,13 +208,13 @@
   }
 }
 
-/* Ads fade */
-.ads-fade {
-  animation: adsFade 0.5s ease;
+/* Promo fade */
+.promo-fade {
+  animation: promoFade 0.5s ease;
   animation-fill-mode: backwards;
 }
 
-@keyframes adsFade {
+@keyframes promoFade {
   from {
     opacity: 0;
     transform: translateX(10px);
@@ -226,10 +226,10 @@
 }
 
 /* ===========================================
-   RIGHT SIDEBAR (ADS)
+   RIGHT SIDEBAR (PROMOS)
    =========================================== */
 
-.layout-ads {
+.layout-promo {
   background: #ffffff;
   border-left: 1px solid #e0e0e0;
   padding: 25px;

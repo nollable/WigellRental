@@ -9,6 +9,7 @@ import Register from './pages/Register'
 import Cars from './pages/Cars'
 import Bookings from './pages/Bookings'
 import BookCar from './pages/BookCar'
+import UnderHuven from './pages/UnderHuven'
 
 import UserProfile from './pages/user/UserProfile'
 
@@ -25,6 +26,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/cars" element={<Cars />} />
+          <Route path="/under-huven" element={<UnderHuven />} />
           <Route path="/bookings" element={<Bookings />} />
           <Route path="/bookcar" element={<BookCar />} />
           <Route path="/userprofile" element={<UserProfile />} />

@@ -42,13 +42,13 @@
   }
 
   /* Annonserna flyttas ner under innehållet */
-  .layout-ads {
+  .layout-promo {
     grid-column: 1 / -1;
     border-left: none;
     border-top: 1px solid #e0e0e0;
   }
 
-  .layout-ads > * {
+  .layout-promo > * {
     max-width: 600px;
     margin: 0 auto;
   }

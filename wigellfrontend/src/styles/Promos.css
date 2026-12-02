@@ -1,0 +1,141 @@
+.promo-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  height: 100%;
+  padding-top: 20px;
+}
+
+.promo-card {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #e0e0e0;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  transition: opacity 0.45s ease, transform 0.35s ease;
+  min-height: 120px;
+  margin-bottom: 20px;
+}
+
+.promo-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.promo-card p {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+/* FADE ANIMATIONER */
+.fade-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* ===== KLICKBARA KORT ===== */
+.promo-clickable {
+  cursor: pointer;
+  border-color: #f0c36d;
+}
+
+.promo-clickable:hover,
+.promo-clickable:focus-visible {
+  box-shadow: 0 8px 24px rgba(240, 160, 40, 0.35);
+  outline: none;
+}
+
+.promo-clickable:active {
+  transform: scale(0.98);
+}
+
+.promo-hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b7791f;
+}
+
+.promo-points {
+  margin-top: 10px !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 1 !important;
+}
+
+.promo-points span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+/* ===== KUPONG-MODAL ===== */
+.promo-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: modalFadeIn 0.25s ease-out;
+}
+
+.promo-dialog {
+  background: #fff;
+  color: #222;
+  border-radius: 14px;
+  padding: 28px;
+  width: 420px;
+  max-width: 92vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.promo-dialog h2 {
+  margin: 6px 0 10px;
+  font-size: 20px;
+}
+
+.promo-dialog-emoji {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.promo-code {
+  display: block;
+  margin: 14px 0;
+  padding: 12px;
+  border: 2px dashed #f0a028;
+  border-radius: 10px;
+  background: #fff8ec;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  word-break: break-all;
+}
+
+.promo-fineprint {
+  margin-top: 16px;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.6;
+}
+
+.promo-close {
+  margin-top: 8px;
+  width: 100%;
+}

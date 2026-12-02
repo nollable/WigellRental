@@ -21,6 +21,10 @@ export default function Navigation() {
           <Link to="/cars">Våra bilar</Link>
         </li>
 
+        <li>
+          <Link to="/under-huven">Under huven</Link>
+        </li>
+
         {isLoggedIn && (
           <>
             <li>
