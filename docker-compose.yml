@@ -13,14 +13,22 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      test:
+        [
+          'CMD',
+          'mysqladmin',
+          'ping',
+          '-h',
+          'localhost',
+          '-p${MYSQL_ROOT_PASSWORD}',
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
 
   backend:
-    image: ghcr.io/irlmonster/wigell-backend:latest
+    image: ghcr.io/nollable/wigell-backend:latest
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     depends_on:
@@ -34,12 +42,12 @@ services:
     cap_drop:
       - ALL
     labels:
-      - "com.centurylinklabs.watchtower.enable=true"
+      - 'com.centurylinklabs.watchtower.enable=true'
 
   frontend:
-    image: ghcr.io/irlmonster/wigell-frontend:latest
+    image: ghcr.io/nollable/wigell-frontend:latest
     ports:
-      - "8090:8080"
+      - '8090:8080'
     depends_on:
       - backend
     networks:
@@ -51,7 +59,7 @@ services:
     cap_drop:
       - ALL
     labels:
-      - "com.centurylinklabs.watchtower.enable=true"
+      - 'com.centurylinklabs.watchtower.enable=true'
 
   watchtower:
     image: nickfedor/watchtower
