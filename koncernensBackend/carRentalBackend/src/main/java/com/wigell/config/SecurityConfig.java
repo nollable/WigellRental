@@ -38,7 +38,8 @@ public class SecurityConfig {
      * Konfigurerar säkerhetsfilterkedjan.
      * Inkluderar:
      * - Öppen åtkomst till landingssidan ("/")
-     * - CSRF-inaktivering (för API-baserade lösningar, var försiktig i produktion)
+     * - CSRF är avstängt: API:t autentiserar med Basic auth i Authorization-headern och använder
+     *   inga sessionscookies, så webbläsaren skickar aldrig med inloggningen automatiskt.
      * - CORS-konfiguration (endast i profilen dev)
      * - Specifika regler för API-endpoints
      * - HTTP Basic Authentication
@@ -52,29 +53,29 @@ public class SecurityConfig {
                 .cors(withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
                         // Öppna endpoints eller endpoints som har metodkontroll
-                        .requestMatchers(HttpMethod.GET, "/api/v1/").permitAll() //Finns tillgänglig om någon vill bygga en landing page, ej skapad
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll() //Testad
-                        .requestMatchers(HttpMethod.GET, "/api/v1/cars").permitAll() //Testad
-                        .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll() //Testad
-                        .requestMatchers(HttpMethod.GET, "/api/v1/bookings/**").authenticated() // ändrad
+                        .requestMatchers(HttpMethod.GET, "/api/v1/").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/cars").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/bookings/**").authenticated()
 
                         // Bilrelaterade endpoints
-                        .requestMatchers(HttpMethod.GET, "/api/v1/cars/**").authenticated() //Testad
-                        .requestMatchers(HttpMethod.POST, "/api/v1/cars").hasRole("ADMIN") //Testad
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/cars/**").hasRole("ADMIN") //Testad
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/cars/**").hasRole("ADMIN") //Testad
+                        .requestMatchers(HttpMethod.GET, "/api/v1/cars/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/cars").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/cars/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/cars/**").hasRole("ADMIN")
 
                         // Användarrelaterade endpoints
                         // GET-endpoints för att hämta användare är begränsade (ex. admin eller inloggad användare)
-                        .requestMatchers(HttpMethod.GET, "/api/v1/users").hasRole("ADMIN") //Testad
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").authenticated() //Testad
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/users/**").hasRole("ADMIN") //Testad
-                        .requestMatchers(HttpMethod.GET, "/api/v1/users/**").authenticated() //Testad
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/users/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/**").authenticated()
 
                         // Bokningsrelaterade endpoints
-                        .requestMatchers(HttpMethod.POST, "/api/v1/bookings").hasRole("USER") //Testad
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/bookings/**").hasRole("ADMIN") //Testad
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**").hasRole("ADMIN") //Testad
+                        .requestMatchers(HttpMethod.POST, "/api/v1/bookings").hasRole("USER")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/bookings/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**").hasRole("ADMIN")
 
 
                         // Alla övriga endpoints kräver autentisering

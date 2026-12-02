@@ -30,7 +30,6 @@ public class Booking {
     public Booking() {
     }
 
-    // Konstruktor med alla fält (förutom id, som genereras automatiskt)
     public Booking(LocalDate fromDate, LocalDate toDate, Long userId, Long carId, boolean active) {
         this.fromDate = fromDate;
         this.toDate = toDate;
@@ -38,7 +37,7 @@ public class Booking {
         this.carId = carId;
         this.active = active;
     }
-    // Konstruktor med alla fält (förutom id och active, som genereras automatiskt)
+
     public Booking(LocalDate fromDate, LocalDate toDate, Long userId, Long carId) {
         this.fromDate = fromDate;
         this.toDate = toDate;
@@ -46,8 +45,6 @@ public class Booking {
         this.carId = carId;
         this.active = true;
     }
-
-    // Getters och Setters
 
     public Long getId() {
         return id;

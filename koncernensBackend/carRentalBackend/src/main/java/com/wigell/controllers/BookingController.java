@@ -31,7 +31,6 @@ public class BookingController {
      *
      * @return ResponseEntity med lista över alla bokningar och HTTP-status OK.
      */
-    //Testad
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping
     public ResponseEntity<List<BookingResponse>> getAllBookings() {
@@ -44,7 +43,6 @@ public class BookingController {
      * Endast en admin får komma åt denna.
      * Tom lista om användaren saknar bokningar, 404 om användaren inte finns.
      */
-    //Testad
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<BookingResponse>> getBookingsForUser(@PathVariable Long userId) {
@@ -57,7 +55,6 @@ public class BookingController {
      * Ingen path-variabel behövs, servern tar userId ur principal.
      * Returnerar en tom lista om användaren inte har några bokningar.
      */
-    //Testad
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public ResponseEntity<List<BookingResponse>> getMyBookings(
@@ -72,7 +69,6 @@ public class BookingController {
      *
      * @return ResponseEntity med lista över aktiva bokningar och HTTP-status OK.
      */
-    //Testad
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/active")
     public ResponseEntity<List<BookingResponse>> getActiveBookings() {
@@ -87,7 +83,6 @@ public class BookingController {
      */
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
-    //Testad
     public ResponseEntity<BookingResponse> getBookingById(@PathVariable Long id,
                                                           @AuthenticationPrincipal User currentUser,
                                                           Authentication authentication) {
@@ -105,7 +100,6 @@ public class BookingController {
      * @return 201 CREATED och den skapade bokningen, 400 vid ogiltiga datum,
      * 404 om bilens id inte hittas.
      */
-    //Testad
     @PostMapping
     public ResponseEntity<BookingResponse> orderCar(
             @AuthenticationPrincipal User currentUser,
@@ -124,7 +118,6 @@ public class BookingController {
      * @return ResponseEntity med den uppdaterade bokningen och HTTP-status OK,
      *         eller 404 NOT_FOUND om bokningen inte kunde hittas.
      */
-    //Testad
     @PutMapping("/{id}")
     public ResponseEntity<BookingResponse> updateOrder(@PathVariable long id,
                                                        @Valid @RequestBody UpdateBookingRequest bookingDetails) {
@@ -138,7 +131,6 @@ public class BookingController {
      * @return ResponseEntity med den returnerade bokningen och HTTP-status OK,
      *         eller 404 NOT_FOUND om bokningen inte kunde hittas.
      */
-    //Testad
     @PutMapping("/return/{id}")
     public ResponseEntity<BookingResponse> returnCar(@PathVariable long id) {
         Booking returnedBooking = bookingService.returnCar(id);
@@ -150,7 +142,6 @@ public class BookingController {
      * @param id Id för bokningen som ska tas bort.
      * @return 204 NO_CONTENT vid lyckad borttagning, 404 om bokningen inte finns.
      */
-    //Testad
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBooking(@PathVariable Long id) {
         bookingService.deleteBookingById(id);

@@ -36,15 +36,6 @@ public class BookingService {
     }
 
     /**
-     * Hämtar alla bokningar.
-     *
-     * @return Lista över alla bokningar.
-     */
-    public List<Booking> myOrders() {
-        return bookingRepo.findAll();
-    }
-
-    /**
      * Skapar en ny bokning (order av bil).
      * Kontrollerar att både kund och bil finns innan en ny bokning görs.
      *
@@ -60,11 +51,9 @@ public class BookingService {
         Car car = carRepo.findById(request.carId())
                 .orElseThrow(() -> new NotFoundException("Bil med id " + request.carId() + " hittades inte."));
 
-        // Uppdatera kund och bil baserat på bokningen
         user.setNoOfOrders(user.getNoOfOrders() + 1);
         car.setBooked(true);
 
-        // Skapa ny bokning
         Booking newBooking = new Booking(request.fromDate(), request.toDate(),
                 userId, request.carId(), true);
 
@@ -101,7 +90,6 @@ public class BookingService {
         if (bookingDetails.carId() != null && bookingDetails.carId() != 0) {
             existingBooking.setCarId(bookingDetails.carId());
         }
-        // Uppdatera active-flaggans värde (boolean)
         existingBooking.setActive(bookingDetails.active());
 
         Booking updatedBooking = bookingRepo.save(existingBooking);
@@ -119,18 +107,14 @@ public class BookingService {
     @Transactional
     public Booking returnCar(long bookingId) {
         Booking booking = getBookingById(bookingId);
-
-        // Sätt active-flaggan till false
         booking.setActive(false);
 
-        // Frisläpp bilen
         Car car = carRepo.findById(booking.getCarId())
                 .orElseThrow(() -> new NotFoundException(
                         "Bil med id " + booking.getCarId() + " hittades inte."));
         car.setBooked(false);
         carRepo.save(car);
 
-        // Spara och returnera
         Booking updated = bookingRepo.save(booking);
         logger.info("Returnerade bil för booking id={}. active=false satt.", bookingId);
         return updated;
@@ -220,14 +204,10 @@ public class BookingService {
      */
     @Transactional(readOnly = true)
     public List<Booking> getMyOrders(Long userId) {
-        // Kontrollera att användaren finns
         if (!userRepo.existsById(userId)) {
             throw new NotFoundException("Användare med id " + userId + " hittades inte.");
         }
-
-        // Hämta bokningar för användarens id
         return bookingRepo.findAllByUserId(userId);
-
     }
 
 
@@ -252,20 +232,17 @@ public class BookingService {
     private boolean isCarAvailable(Car car, LocalDate from, LocalDate to, List<Booking> bookings) {
 
         for (Booking booking : bookings) {
-
-            // Hoppa över bokningar som gäller en annan bil
             if (!booking.getCarId().equals(car.getId())) continue;
 
-            // Kolla datumöverlapp
+            // Perioderna överlappar om ingen av dem slutar innan den andra börjar (slutdatum inräknat).
             boolean overlaps =
                     !(booking.getToDate().isBefore(from) || booking.getFromDate().isAfter(to));
 
             if (overlaps && booking.isActive()) {
-                return false; // bilen är upptagen
+                return false;
             }
         }
-
-        return true; // inga krockar
+        return true;
     }
 
 

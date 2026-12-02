@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.Objects;
 
 @Entity
-@Table(name = "user")  // Notera att "user" är ett reserverat ord i vissa databaser, så det kan vara bra att använda backticks eller byta namn (dock behöver du inte göra det här)
+@Table(name = "user")
 public class User implements UserDetails {
 
     @Id
@@ -55,8 +55,6 @@ public class User implements UserDetails {
         this.noOfOrders = noOfOrders;
         this.role = role;
     }
-
-    // Getters och Setters
 
     public Long getId() {
         return id;
@@ -132,32 +130,32 @@ public class User implements UserDetails {
         this.role = role;
     }
 
-    // Implementering av metoder från UserDetails
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Vi returnerar en lista med en single authority baserad på roll-strängen.
         return Collections.singletonList(new SimpleGrantedAuthority(role));
     }
 
+    // Appen har ingen kontolåsning, avstängning eller utgångsdatum för konton och lösenord,
+    // så Spring Security ska alltid se kontot som giltigt.
+
     @Override
     public boolean isAccountNonExpired() {
-        return true; // Anpassa vid behov
+        return true;
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true; // Anpassa vid behov
+        return true;
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return true; // Anpassa vid behov
+        return true;
     }
 
     @Override
     public boolean isEnabled() {
-        return true; // Anpassa vid behov
+        return true;
     }
 
     /**

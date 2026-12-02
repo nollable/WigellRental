@@ -6,7 +6,6 @@ import com.wigell.exceptions.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.beans.factory.annotation.Value; // Ej längre nödvändig när vi lagrar i databasen
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -36,26 +35,6 @@ public class CarService {
         return savedCar;
     }
 
-/*    public Car updateCar(Car updatedCar) {
-        Optional<Car> optionalCar = carRepo.findById(updatedCar.getId());
-        if (optionalCar.isPresent()) {
-            Car existingCar = optionalCar.get();
-            existingCar.setName(updatedCar.getName());
-            existingCar.setModel(updatedCar.getModel());
-            existingCar.setPrice(updatedCar.getPrice());
-            existingCar.setType(updatedCar.getType());
-            existingCar.setFeature1(updatedCar.getFeature1());
-            existingCar.setFeature2(updatedCar.getFeature2());
-            existingCar.setFeature3(updatedCar.getFeature3());
-            existingCar.setBooked(updatedCar.isBooked());
-            Car savedCar = carRepo.save(existingCar);
-            logger.info("Car updated: id={}", savedCar.getId());
-            return savedCar;
-        } else {
-            logger.error("Car with id {} not found for update", updatedCar.getId());
-            throw new IllegalArgumentException("Car with id " + updatedCar.getId() + " not found.");
-        }
-    }*/
     public Car updateCar(Car updatedCar) {
         Car existingCar = getCar(updatedCar.getId());
         existingCar.setName(updatedCar.getName());
@@ -69,16 +48,6 @@ public class CarService {
         return carRepo.save(existingCar);
     }
 
-
-/*    public void deleteCarById(Long id) {
-        if (carRepo.existsById(id)) {
-            carRepo.deleteById(id);
-            logger.info("Car deleted: id={}", id);
-        } else {
-            logger.warn("Attempted to delete non-existing car: id={}", id);
-            throw new IllegalArgumentException("Car with id " + id + " not found.");
-        }
-    }*/
     @Transactional
     public void deleteCarById(Long id) {
         if (carRepo.existsById(id)) {
@@ -113,7 +82,6 @@ public class CarService {
             Optional<Car> optionalCar = carRepo.findById(id);
             if (optionalCar.isPresent()) {
                 Car car = optionalCar.get();
-                // Sätt image-fältet med filens innehåll
                 car.setImage(file.getBytes());
                 carRepo.save(car);
                 logger.info("Image saved in DB for car id={}", id);
