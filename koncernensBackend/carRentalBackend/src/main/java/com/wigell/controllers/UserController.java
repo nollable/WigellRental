@@ -1,10 +1,8 @@
 package com.wigell.controllers;
 
-import com.wigell.dto.BookingDTO;
 import com.wigell.dto.CreateUserRequest;
 import com.wigell.dto.UpdateUserRequest;
 import com.wigell.dto.UserResponse;
-import com.wigell.entities.Booking;
 import com.wigell.entities.User;
 import com.wigell.services.UserService;
 import jakarta.validation.Valid;
@@ -13,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
@@ -32,7 +29,6 @@ public class UserController {
     /**
      * Hämtar alla användare.
      */
-    //Testad
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         List<UserResponse> users = userService.users().stream()
@@ -41,23 +37,6 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-
-
-/*    *//**
-     * Endast admin kan hämta bokningar för en godtycklig userId.
-     *//*
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping("/{userId}/orders")
-    public ResponseEntity<List<BookingDTO>> getOrdersForUser(
-            @PathVariable Long userId) {
-
-        List<BookingDTO> bookings = userService.getOrdersForUser(userId);
-        if (bookings.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-        return ResponseEntity.ok(bookings);
-    }*/
-
     /**
      * Hämtar en specifik användare baserat på id.
      * Användare kan endast hämta sina egna data, annars returneras 403 Forbidden.
@@ -65,7 +44,6 @@ public class UserController {
      *
      * Om användaren inte hittas returneras 404 Not Found.
      */
-    //Testad
     @PreAuthorize("#id == principal.id or hasRole('ROLE_ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
@@ -81,7 +59,6 @@ public class UserController {
      * @return Uppdaterad användare, 404 om användaren inte finns, 400 vid valideringsfel
      *         eller ogiltig roll, 409 om användarnamnet eller e-postadressen redan används.
      */
-    //Testad
     @PreAuthorize("#id == principal.id or hasRole('ROLE_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable Long id,
@@ -100,7 +77,6 @@ public class UserController {
      * @return 201 med Location-header, 400 vid valideringsfel eller ogiltig roll,
      *         409 om användarnamnet eller e-postadressen redan används.
      */
-    //Testad
     @PostMapping
     public ResponseEntity<UserResponse> addUser(@Valid @RequestBody CreateUserRequest request,
                                                 Authentication authentication) {
@@ -128,14 +104,9 @@ public class UserController {
     /**
      * Tar bort en användare baserat på id. 404 om användaren inte finns.
      */
-    //Testad
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         userService.deleteUserById(id);
         return ResponseEntity.noContent().build();
     }
-
-
-    /// ////// Tillagd av mig Andreas
-
 }

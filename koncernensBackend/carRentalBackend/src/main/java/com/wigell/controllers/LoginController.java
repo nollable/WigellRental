@@ -35,7 +35,6 @@ public class LoginController {
      * @param loginRequest användarnamn och lösenord.
      * @return ResponseEntity med ett JSON-objekt
      */
-    //Testad
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
         return userService.findCurrentUser(loginRequest.username())

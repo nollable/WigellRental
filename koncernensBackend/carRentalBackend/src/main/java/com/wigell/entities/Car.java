@@ -41,11 +41,9 @@ public class Car {
     @Column(name = "image", columnDefinition = "LONGBLOB")
     private byte[] image;
 
-    // Tom konstruktor
     public Car() {
     }
 
-    // Konstruktor med alla fält (utan id, som genereras automatiskt)
     public Car(String name, String model, String feature1, String feature2, String feature3,
                String type, double price, boolean booked) {
         this.name = name;
@@ -57,8 +55,6 @@ public class Car {
         this.price = price;
         this.booked = booked;
     }
-
-    // Getters och Setters
 
     public Long getId() {
         return id;

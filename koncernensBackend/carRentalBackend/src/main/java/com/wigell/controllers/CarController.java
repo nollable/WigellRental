@@ -32,7 +32,6 @@ public class CarController {
     /**
      * Hämtar alla bilar.
      */
-    //Testad
     @GetMapping
     public ResponseEntity<List<Car>> getAllCars() {
         List<Car> cars = carService.getAllCars();
@@ -43,7 +42,6 @@ public class CarController {
      * Hämtar en specifik bil baserat på id.
      * Om bilen inte hittas returneras 404.
      */
-    //Testad
     @GetMapping("/{id}")
     public ResponseEntity<Car> getCar(@PathVariable Long id) {
         return ResponseEntity.ok(carService.getCar(id));
@@ -53,66 +51,40 @@ public class CarController {
      * Uppdaterar informationen för en specifik bil.
      * Om bilen inte hittas returneras 404.
      * Om en user försöker uppdatera returneras 403.
+     * Saknade eller ogiltiga fält (t.ex. price=abc) ger 400 via GlobalExceptionHandler.
      */
-    //Testad
-
-    // DEN SOM ANVÄNDES NÄR VI FICK DEN
-/**    @PutMapping("/{id}")
-    public ResponseEntity<?> updateCar(@PathVariable Long id, @RequestBody Car car) {
+    @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Car> updateCar(
+            @PathVariable Long id,
+            @RequestParam("name") String name,
+            @RequestParam("model") String model,
+            @RequestParam("feature1") String feature1,
+            @RequestParam("feature2") String feature2,
+            @RequestParam("feature3") String feature3,
+            @RequestParam("type") String type,
+            @RequestParam("price") double price,
+            @RequestParam("booked") boolean booked
+    ) {
+        Car car = new Car();
         car.setId(id);
-        try {
-            Car updatedCar = carService.updateCar(car);
-            return ResponseEntity.ok(updatedCar);
-        } catch (IllegalArgumentException e) {
-            // När service kastar IllegalArgumentException("Car with id X not found")
-            return ResponseEntity
-                    .status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (Exception e) {
-          //  logger.error("Fel vid uppdatering av bil med id {}: {}", id, e.getMessage(), e);
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Ett internt fel uppstod"));
-        }
+        car.setName(name);
+        car.setModel(model);
+        car.setFeature1(feature1);
+        car.setFeature2(feature2);
+        car.setFeature3(feature3);
+        car.setType(type);
+        car.setPrice(price);
+        car.setBooked(booked);
+
+        Car updated = carService.updateCar(car);
+        return ResponseEntity.ok(updated);
     }
-*/
-
-// tillagd av mig - andreas
-// Saknade eller ogiltiga fält (t.ex. price=abc) ger 400 via GlobalExceptionHandler.
-@PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-public ResponseEntity<Car> updateCar(
-        @PathVariable Long id,
-        @RequestParam("name") String name,
-        @RequestParam("model") String model,
-        @RequestParam("feature1") String feature1,
-        @RequestParam("feature2") String feature2,
-        @RequestParam("feature3") String feature3,
-        @RequestParam("type") String type,
-        @RequestParam("price") double price,
-        @RequestParam("booked") boolean booked
-) {
-    Car car = new Car();
-    car.setId(id);
-    car.setName(name);
-    car.setModel(model);
-    car.setFeature1(feature1);
-    car.setFeature2(feature2);
-    car.setFeature3(feature3);
-    car.setType(type);
-    car.setPrice(price);
-    car.setBooked(booked);
-
-    Car updated = carService.updateCar(car);
-    return ResponseEntity.ok(updated);
-}
-
 
     /**
      * Tar bort en bil baserat på id.
      * Returnerar 204 No Content om lyckat,
      * 404 Not Found om bilen inte finns.
      */
-    //Testad
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCar(@PathVariable Long id) {
         carService.deleteCarById(id);
@@ -123,7 +95,6 @@ public ResponseEntity<Car> updateCar(
      * Lägger till en ny bil med möjlighet att bifoga en bild.
      * Förväntar sig fält via formdata.
      */
-    //Testad
     @PostMapping(path = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Car> addCar(
             @RequestParam("name") String name,
@@ -138,7 +109,7 @@ public ResponseEntity<Car> updateCar(
     ) throws IOException {
         Car car = new Car(name, model, feature1, feature2, feature3, type, price, booked);
         if (imageFile != null && !imageFile.isEmpty()) {
-            car.setImage(imageFile.getBytes());  // din LOB-array
+            car.setImage(imageFile.getBytes());
         }
         Car saved = carService.addCar(car);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);

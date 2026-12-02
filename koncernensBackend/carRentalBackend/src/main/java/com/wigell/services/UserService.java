@@ -1,11 +1,8 @@
 package com.wigell.services;
 
-import com.wigell.dao.BookingRepo;
 import com.wigell.dao.UserRepo;
-import com.wigell.dto.BookingDTO;
 import com.wigell.dto.CreateUserRequest;
 import com.wigell.dto.UpdateUserRequest;
-import com.wigell.entities.Booking;
 import com.wigell.entities.User;
 import com.wigell.exceptions.BadRequestException;
 import com.wigell.exceptions.ConflictException;
@@ -13,9 +10,7 @@ import com.wigell.exceptions.NotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,13 +25,11 @@ public class UserService {
     private static final String EMAIL_TAKEN = "E-postadressen används redan.";
 
     private final UserRepo userRepo;
-    private final BookingRepo bookingRepo;
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserService(UserRepo userRepo, BookingRepo bookingRepo, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepo userRepo, PasswordEncoder passwordEncoder) {
         this.userRepo = userRepo;
-        this.bookingRepo = bookingRepo;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -57,26 +50,6 @@ public class UserService {
      */
     public Optional<User> findCurrentUser(String username) {
         return userRepo.findByUsername(username);
-    }
-
-    /**
-     * Hämtar alla bokningar som BookingDTO-objekt.
-     *
-     * @return lista med bokningar.
-     */
-    public List<BookingDTO> getOrders() {
-        List<Booking> orders = bookingRepo.findAll();
-        List<BookingDTO> bookingDTOList = new ArrayList<>();
-        for (Booking b : orders) {
-            bookingDTOList.add(new BookingDTO(
-                    b.getId(),
-                    b.getFromDate(),
-                    b.getToDate(),
-                    b.getCarId(),
-                    b.isActive()
-            ));
-        }
-        return bookingDTOList;
     }
 
     /**
@@ -110,7 +83,6 @@ public class UserService {
         user.setPhone(request.phone());
         user.setEmail(request.email());
 
-        // Om lösenordet ändras, kryptera det nya lösenordet.
         if (request.password() != null && !request.password().isEmpty()) {
             user.setPassword(passwordEncoder.encode(request.password()));
         }
@@ -144,26 +116,8 @@ public class UserService {
      * @throws ConflictException   om användarnamnet eller e-postadressen redan används.
      * @throws BadRequestException om en admin anger en ogiltig roll.
      */
-/*    public User addUser(User user) {
-        user.setNoOfOrders(0);
-        // Om ingen roll anges, tilldela standardrollen ROLE_USER
-        if (user.getRole() == null || user.getRole().trim().isEmpty()) {
-            user.setRole("ROLE_USER");
-        }
-        if (Objects.equals(user.getRole(), "admin") || user.getRole().trim().isEmpty()) {
-            user.setRole("ROLE_ADMIN");
-        }
-        String encodedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(encodedPassword);
-        return userRepo.save(user);
-    }
-
- */ // TILLAGD AV MIG - ANDREAS
     public User addUser(CreateUserRequest request, boolean callerIsAdmin) {
-
         // Obligatoriska fält och format valideras redan i CreateUserRequest (@Valid i controllern).
-
-        // --- DUBBLETTER ---
         if (userRepo.existsByUsername(request.username())) {
             throw new ConflictException(USERNAME_TAKEN);
         }
@@ -171,7 +125,6 @@ public class UserService {
             throw new ConflictException(EMAIL_TAKEN);
         }
 
-        // --- ROLL ---
         // Bara en inloggad admin får välja roll. Alla andra (även anonym registrering) blir ROLE_USER,
         // oavsett vad som skickas.
         String role = ROLE_USER;
@@ -185,14 +138,10 @@ public class UserService {
                 request.username(),
                 request.phone(),
                 request.email(),
-                // --- HASHA LÖSENORD ---
                 passwordEncoder.encode(request.password()),
-                // --- INITIALA FÄLT ---
                 0,
                 role
         );
-
-        // --- SPARA I DATABAS ---
         return userRepo.save(user);
     }
 
@@ -224,24 +173,5 @@ public class UserService {
 
     private static String userNotFound(Long id) {
         return "Användare med id " + id + " hittades inte.";
-    }
-
-
-
-    /**
-     * Hämtar alla bokningar för en specifik användare.
-     *
-     */
-    @Transactional(readOnly = true)
-    public List<BookingDTO> getOrdersForUser(Long userId) {
-        return bookingRepo.findAllByUserId(userId).stream()
-                .map(b -> new BookingDTO(
-                        b.getId(),
-                        b.getFromDate(),
-                        b.getToDate(),
-                        b.getCarId(),
-                        b.isActive()
-                ))
-                .toList();
     }
 }
