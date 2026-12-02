@@ -10,12 +10,11 @@ import com.wigell.entities.Car;
 import com.wigell.entities.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.wigell.exceptions.BadRequestException;
+import com.wigell.exceptions.NotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -52,28 +51,14 @@ public class BookingService {
      * @param userId  Id för den inloggade användaren som bokar (tas från principal, aldrig från klienten).
      * @param request Bil och datum för bokningen.
      * @return Det sparade bokningsobjektet.
-     * @throws IllegalArgumentException om kund eller bil inte hittas.
+     * @throws NotFoundException om kund eller bil inte hittas.
      */
     @Transactional
     public Booking orderCar(Long userId, CreateBookingRequest request) {
-      /*  Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println("Auth principal: " + auth.getName() + " authorities:" + auth.getAuthorities());
-*/
-        // Använder direkt Optional-varianten om findById returnerar Optional
-        Optional<User> optionalUser = userRepo.findById(userId);
-        Optional<Car> optionalCar = carRepo.findById(request.carId());
-
-        if (optionalUser.isEmpty()) {
-            logger.error("User not found: id={}", userId);
-            throw new IllegalArgumentException("User " + userId + " not found");
-        }
-        if (optionalCar.isEmpty()) {
-            logger.error("Car not found: id={}", request.carId());
-            throw new IllegalArgumentException("Car " +  request.carId() + " not found");
-        }
-
-        User user = optionalUser.get();
-        Car car = optionalCar.get();
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Användare med id " + userId + " hittades inte."));
+        Car car = carRepo.findById(request.carId())
+                .orElseThrow(() -> new NotFoundException("Bil med id " + request.carId() + " hittades inte."));
 
         // Uppdatera kund och bil baserat på bokningen
         user.setNoOfOrders(user.getNoOfOrders() + 1);
@@ -96,63 +81,52 @@ public class BookingService {
      *
      * @param id             ID för den bokning som ska uppdateras.
      * @param bookingDetails Innehåller de fält som ska uppdateras.
-     * @return Den uppdaterade bokningen eller null om bokningen inte hittas.
+     * @return Den uppdaterade bokningen.
+     * @throws NotFoundException om bokningen inte hittas.
      */
     @Transactional
     public Booking updateOrder(long id, UpdateBookingRequest bookingDetails) {
-        Optional<Booking> optionalBooking = bookingRepo.findById(id);
+        Booking existingBooking = getBookingById(id);
 
-        if (optionalBooking.isPresent()) {
-            Booking existingBooking = optionalBooking.get();
-
-            // Uppdatera endast de fält som skickas med (kontrollera eventuella null-värden)
-            if (bookingDetails.fromDate() != null) {
-                existingBooking.setFromDate(bookingDetails.fromDate());
-            }
-            if (bookingDetails.toDate() != null) {
-                existingBooking.setToDate(bookingDetails.toDate());
-            }
-            if (bookingDetails.userId() != null && bookingDetails.userId() != 0) {
-                existingBooking.setUserId(bookingDetails.userId());
-            }
-            if (bookingDetails.carId() != null && bookingDetails.carId() != 0) {
-                existingBooking.setCarId(bookingDetails.carId());
-            }
-            // Uppdatera active-flaggans värde (boolean)
-            existingBooking.setActive(bookingDetails.active());
-
-            Booking updatedBooking = bookingRepo.save(existingBooking);
-            logger.info("Booking updated: id={}", updatedBooking.getId());
-            return updatedBooking;
-        } else {
-            logger.warn("Booking not found: id={}", Optional.of(id));
-            return null;
+        // Uppdatera endast de fält som skickas med (kontrollera eventuella null-värden)
+        if (bookingDetails.fromDate() != null) {
+            existingBooking.setFromDate(bookingDetails.fromDate());
         }
+        if (bookingDetails.toDate() != null) {
+            existingBooking.setToDate(bookingDetails.toDate());
+        }
+        if (bookingDetails.userId() != null && bookingDetails.userId() != 0) {
+            existingBooking.setUserId(bookingDetails.userId());
+        }
+        if (bookingDetails.carId() != null && bookingDetails.carId() != 0) {
+            existingBooking.setCarId(bookingDetails.carId());
+        }
+        // Uppdatera active-flaggans värde (boolean)
+        existingBooking.setActive(bookingDetails.active());
+
+        Booking updatedBooking = bookingRepo.save(existingBooking);
+        logger.info("Booking updated: id={}", updatedBooking.getId());
+        return updatedBooking;
     }
     /**
      * När kund returnerar en bil sätter vi bokningens isActive till false.
      * Vi sätter även active-flaggen i car-entiteten till false.
      *
      * @param bookingId             ID för den bokning som ska uppdateras.
-     * @return Den uppdaterade bokningen eller null om bokningen inte hittas.
+     * @return Den uppdaterade bokningen.
+     * @throws NotFoundException om bokningen eller dess bil inte hittas.
      */
     @Transactional
     public Booking returnCar(long bookingId) {
-        Booking booking = bookingRepo.findById(bookingId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Booking med id " + bookingId + " finns inte"));
+        Booking booking = getBookingById(bookingId);
 
         // Sätt active-flaggan till false
         booking.setActive(false);
 
         // Frisläpp bilen
         Car car = carRepo.findById(booking.getCarId())
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Car med id " + booking.getCarId() + " finns inte"));
+                .orElseThrow(() -> new NotFoundException(
+                        "Bil med id " + booking.getCarId() + " hittades inte."));
         car.setBooked(false);
         carRepo.save(car);
 
@@ -167,16 +141,11 @@ public class BookingService {
      * Tar bort en bokning baserat på id.
      *
      * @param id ID för bokningen som ska tas bort.
+     * @throws NotFoundException om bokningen inte finns.
      */
     @Transactional
     public void deleteBookingById(Long id) {
-        Optional<Booking> bookingOpt = bookingRepo.findById(id);
-        if (bookingOpt.isEmpty()) {
-            logger.warn("Attempt to delete non-existing booking: id={}", id);
-            return;
-        }
-
-        Booking booking = bookingOpt.get();
+        Booking booking = getBookingById(id);
         long userId = booking.getUserId();
 
         Optional<User> optionalUser = userRepo.findById(userId);
@@ -211,10 +180,31 @@ public class BookingService {
      * Hämtar en bokning baserat på dess ID.
      *
      * @param id ID för bokningen som ska hämtas.
-     * @return Optional som innehåller bokningen om den hittas.
+     * @return Bokningen.
+     * @throws NotFoundException om bokningen inte finns.
      */
-    public Optional<Booking> getBookingById(Long id) {
-        return bookingRepo.findById(id);
+    public Booking getBookingById(Long id) {
+        return bookingRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException("Bokning med id " + id + " hittades inte."));
+    }
+
+    /**
+     * Hämtar en bokning åt en viss anropare. Finns bokningen inte blir det 404, och först därefter
+     * kontrolleras ägarskapet (403), så att en saknad bokning aldrig döljs bakom 403.
+     * Innehållet i andras bokningar lämnas aldrig ut.
+     *
+     * @param id       ID för bokningen.
+     * @param callerId Id för den inloggade användaren.
+     * @param isAdmin  Om anroparen är admin; admin får se alla bokningar.
+     * @throws NotFoundException     om bokningen inte finns.
+     * @throws AccessDeniedException om bokningen tillhör någon annan och anroparen inte är admin.
+     */
+    public Booking getBookingForCaller(Long id, Long callerId, boolean isAdmin) {
+        Booking booking = getBookingById(id);
+        if (!isAdmin && !booking.getUserId().equals(callerId)) {
+            throw new AccessDeniedException("Bokningen tillhör en annan användare.");
+        }
+        return booking;
     }
 
     public List<Booking> getActiveBookings() {
@@ -226,13 +216,13 @@ public class BookingService {
      *
      * @param userId det id som kopplas till bokningarna
      * @return lista med bokningar för den angivna användaren
-     * @throws IllegalArgumentException om användaren inte finns
+     * @throws NotFoundException om användaren inte finns
      */
     @Transactional(readOnly = true)
     public List<Booking> getMyOrders(Long userId) {
         // Kontrollera att användaren finns
         if (!userRepo.existsById(userId)) {
-            throw new IllegalArgumentException("Användare med id " + userId + " hittades inte.");
+            throw new NotFoundException("Användare med id " + userId + " hittades inte.");
         }
 
         // Hämta bokningar för användarens id
@@ -241,7 +231,15 @@ public class BookingService {
     }
 
 
+    /**
+     * Hämtar bilar som inte har någon aktiv bokning som överlappar perioden.
+     *
+     * @throws BadRequestException om from ligger efter to.
+     */
     public List<Car> getAvailableCars(LocalDate from, LocalDate to) {
+        if (from.isAfter(to)) {
+            throw new BadRequestException("Startdatum får inte ligga efter slutdatum.");
+        }
 
         List<Car> allCars = carRepo.findAll();
         List<Booking> allBookings = bookingRepo.findAll();

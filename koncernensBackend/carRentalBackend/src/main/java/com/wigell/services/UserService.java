@@ -7,6 +7,9 @@ import com.wigell.dto.CreateUserRequest;
 import com.wigell.dto.UpdateUserRequest;
 import com.wigell.entities.Booking;
 import com.wigell.entities.User;
+import com.wigell.exceptions.BadRequestException;
+import com.wigell.exceptions.ConflictException;
+import com.wigell.exceptions.NotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -24,6 +26,8 @@ public class UserService {
     public static final String ROLE_USER = "ROLE_USER";
     public static final String ROLE_ADMIN = "ROLE_ADMIN";
     private static final Set<String> ALLOWED_ROLES = Set.of(ROLE_USER, ROLE_ADMIN);
+    private static final String USERNAME_TAKEN = "Användarnamnet är upptaget.";
+    private static final String EMAIL_TAKEN = "E-postadressen används redan.";
 
     private final UserRepo userRepo;
     private final BookingRepo bookingRepo;
@@ -49,11 +53,10 @@ public class UserService {
      * Hämtar den aktuella användaren baserat på användarnamn.
      *
      * @param username användarnamnet som ska sökas.
-     * @return User-objekt om hittad, annars null.
+     * @return Optional med användaren, tom om den inte finns.
      */
-    public User findCurrentUser(String username) {
-        return userRepo.findByUsername(username)
-                .orElse(null);
+    public Optional<User> findCurrentUser(String username) {
+        return userRepo.findByUsername(username);
     }
 
     /**
@@ -86,16 +89,21 @@ public class UserService {
      * @param id            användarens id.
      * @param request       de uppdaterade uppgifterna.
      * @param callerIsAdmin om anroparen är admin.
-     * @return den uppdaterade användaren, eller tom Optional om användaren inte finns.
-     * @throws IllegalArgumentException om en admin anger en ogiltig roll.
+     * @return den uppdaterade användaren.
+     * @throws NotFoundException   om användaren inte finns.
+     * @throws ConflictException   om användarnamnet eller e-postadressen redan används av någon annan.
+     * @throws BadRequestException om en admin anger en ogiltig roll.
      */
-    public Optional<User> updateUser(Long id, UpdateUserRequest request, boolean callerIsAdmin) {
-        Optional<User> optionalUser = userRepo.findById(id);
-        if (optionalUser.isEmpty()) {
-            return Optional.empty();
+    public User updateUser(Long id, UpdateUserRequest request, boolean callerIsAdmin) {
+        User user = getUser(id);
+
+        if (userRepo.existsByUsernameAndIdNot(request.username(), id)) {
+            throw new ConflictException(USERNAME_TAKEN);
+        }
+        if (userRepo.existsByEmailAndIdNot(request.email(), id)) {
+            throw new ConflictException(EMAIL_TAKEN);
         }
 
-        User user = optionalUser.get();
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setUsername(request.username());
@@ -112,7 +120,7 @@ public class UserService {
             user.setRole(validateRole(request.role()));
         }
 
-        return Optional.of(userRepo.save(user));
+        return userRepo.save(user);
     }
 
     /**
@@ -121,7 +129,7 @@ public class UserService {
     private static String validateRole(String role) {
         String trimmed = role.trim();
         if (!ALLOWED_ROLES.contains(trimmed)) {
-            throw new IllegalArgumentException("Invalid role: " + role);
+            throw new BadRequestException("Ogiltig roll: " + role);
         }
         return trimmed;
     }
@@ -133,7 +141,8 @@ public class UserService {
      * @param request       uppgifterna för den nya användaren.
      * @param callerIsAdmin om anroparen är en inloggad admin; bara då respekteras rollen i requesten.
      * @return det sparade användarobjektet.
-     * @throws IllegalArgumentException om obligatoriska fält saknas eller en admin anger en ogiltig roll.
+     * @throws ConflictException   om användarnamnet eller e-postadressen redan används.
+     * @throws BadRequestException om en admin anger en ogiltig roll.
      */
 /*    public User addUser(User user) {
         user.setNoOfOrders(0);
@@ -152,17 +161,14 @@ public class UserService {
  */ // TILLAGD AV MIG - ANDREAS
     public User addUser(CreateUserRequest request, boolean callerIsAdmin) {
 
-        // --- VALIDERA VIKTIGA FÄLT ---
-        if (request.username() == null || request.username().trim().isEmpty()) {
-            throw new IllegalArgumentException("Username is required");
-        }
+        // Obligatoriska fält och format valideras redan i CreateUserRequest (@Valid i controllern).
 
-        if (request.password() == null || request.password().trim().isEmpty()) {
-            throw new IllegalArgumentException("Password is required");
+        // --- DUBBLETTER ---
+        if (userRepo.existsByUsername(request.username())) {
+            throw new ConflictException(USERNAME_TAKEN);
         }
-
-        if (request.email() == null || request.email().trim().isEmpty()) {
-            throw new IllegalArgumentException("Email is required");
+        if (userRepo.existsByEmail(request.email())) {
+            throw new ConflictException(EMAIL_TAKEN);
         }
 
         // --- ROLL ---
@@ -195,8 +201,12 @@ public class UserService {
      * Tar bort en användare baserat på id.
      *
      * @param id användarens id.
+     * @throws NotFoundException om användaren inte finns.
      */
     public void deleteUserById(Long id) {
+        if (!userRepo.existsById(id)) {
+            throw new NotFoundException(userNotFound(id));
+        }
         userRepo.deleteById(id);
     }
 
@@ -204,10 +214,16 @@ public class UserService {
      * Hämtar en specifik användare baserat på id.
      *
      * @param id användarens id.
-     * @return Optional med användaren om den hittas.
+     * @return användaren.
+     * @throws NotFoundException om användaren inte finns.
      */
-    public Optional<User> getUser(Long id) {
-        return userRepo.findById(id);
+    public User getUser(Long id) {
+        return userRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException(userNotFound(id)));
+    }
+
+    private static String userNotFound(Long id) {
+        return "Användare med id " + id + " hittades inte.";
     }
 
 

@@ -2,6 +2,7 @@ package com.wigell.services;
 
 import com.wigell.dao.CarRepo;
 import com.wigell.entities.Car;
+import com.wigell.exceptions.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,12 +57,7 @@ public class CarService {
         }
     }*/
     public Car updateCar(Car updatedCar) {
-        Optional<Car> optionalCar = carRepo.findById(updatedCar.getId());
-        if (optionalCar.isEmpty()) {
-            throw new IllegalArgumentException("Car with id "
-                    + updatedCar.getId() + " not found");
-        }
-        Car existingCar = optionalCar.get();
+        Car existingCar = getCar(updatedCar.getId());
         existingCar.setName(updatedCar.getName());
         existingCar.setModel(updatedCar.getModel());
         existingCar.setPrice(updatedCar.getPrice());
@@ -90,12 +86,20 @@ public class CarService {
             logger.info("Car deleted: id={}", id);
         } else {
             logger.warn("Attempted to delete non-existing car: id={}", id);
-            throw new IllegalArgumentException("Car with id " + id + " not found.");
+            throw new NotFoundException(carNotFound(id));
         }
     }
 
-    public Optional<Car> getCar(Long id) {
-        return carRepo.findById(id);
+    /**
+     * @throws NotFoundException om bilen inte finns.
+     */
+    public Car getCar(Long id) {
+        return carRepo.findById(id)
+                .orElseThrow(() -> new NotFoundException(carNotFound(id)));
+    }
+
+    private static String carNotFound(Long id) {
+        return "Bil med id " + id + " hittades inte.";
     }
 
     /**
@@ -112,13 +116,13 @@ public class CarService {
                 // Sätt image-fältet med filens innehåll
                 car.setImage(file.getBytes());
                 carRepo.save(car);
-                logger.info("Image saved in DB for car id={}", Optional.of(id));
+                logger.info("Image saved in DB for car id={}", id);
             } else {
-                logger.error("Car with id {} not found to save image", Optional.of(id));
-                throw new IllegalArgumentException("Car with id " + id + " not found.");
+                logger.error("Car with id {} not found to save image", id);
+                throw new NotFoundException(carNotFound(id));
             }
         } catch (IOException e) {
-            logger.error("Error saving image to DB for car id={}: {}", Optional.of(id), e.getMessage());
+            logger.error("Error saving image to DB for car id={}: {}", id, e.getMessage());
             throw new RuntimeException("Error uploading file", e);
         }
     }
