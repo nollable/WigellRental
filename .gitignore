@@ -20,5 +20,5 @@ db_data/
 
 # Cloudflared – hemligheter får ALDRIG till GitHub
 *.pem
-6716c245-f69c-4f5c-86bf-c6d9d03c586d.json
+infra/cloudflared/*.json
 cert.pem
