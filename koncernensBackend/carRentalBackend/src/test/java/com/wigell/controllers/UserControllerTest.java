@@ -18,12 +18,15 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -69,7 +72,7 @@ class UserControllerTest {
         String roleField = role == null ? "" : ", \"role\": \"" + role + "\"";
         return """
                 {"firstName": "Ny", "lastName": "Användare", "username": "%s",
-                 "phone": "0700000000", "email": "%s@example.com", "password": "pw12345"%s}
+                 "phone": "0700000000", "email": "%s@example.com", "password": "pw123456"%s}
                 """.formatted(username, username, roleField);
     }
 
@@ -109,7 +112,7 @@ class UserControllerTest {
     void registrationIgnoresClientSuppliedIdAndNoOfOrders() throws Exception {
         String json = """
                 {"id": %d, "noOfOrders": 42, "firstName": "Ny", "lastName": "Användare",
-                 "username": "fusk", "phone": "070", "email": "fusk@example.com", "password": "pw12345"}
+                 "username": "fusk", "phone": "070", "email": "fusk@example.com", "password": "pw123456"}
                 """.formatted(admin.getId());
 
         mockMvc.perform(post("/api/v1/users")
@@ -335,5 +338,174 @@ class UserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson("admin", "", "")))
                 .andExpect(status().isForbidden());
+    }
+
+    // --- Fas 2: statuskoder, dubbletter och validering ---
+
+    @Test
+    void registrationGives201WithLocationHeader() throws Exception {
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newUserJson("platsen", null)))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern("/api/v1/users/\\d+")))
+                .andExpect(result -> {
+                    Long id = userRepo.findByUsername("platsen").orElseThrow().getId();
+                    assertThat(result.getResponse().getHeader("Location")).isEqualTo("/api/v1/users/" + id);
+                });
+    }
+
+    @Test
+    void registrationWithTakenUsernameGives409() throws Exception {
+        String json = """
+                {"firstName": "Ny", "lastName": "Användare", "username": "kalle",
+                 "phone": "070", "email": "annan@example.com", "password": "pw123456"}
+                """;
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.detail").value("Användarnamnet är upptaget."));
+
+        assertThat(userRepo.count()).isEqualTo(2);
+    }
+
+    @Test
+    void registrationWithTakenEmailGives409() throws Exception {
+        String json = """
+                {"firstName": "Ny", "lastName": "Användare", "username": "nykalle",
+                 "phone": "070", "email": "kalle@example.com", "password": "pw123456"}
+                """;
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("E-postadressen används redan."));
+    }
+
+    @Test
+    void updateToOtherUsersUsernameGives409() throws Exception {
+        mockMvc.perform(put("/api/v1/users/{id}", regular.getId())
+                        .with(httpBasic("admin", PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson("admin", "", "")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Användarnamnet är upptaget."));
+    }
+
+    @Test
+    void updateToOtherUsersEmailGives409() throws Exception {
+        String json = """
+                {"firstName": "A", "lastName": "B", "username": "kalle", "phone": "070",
+                 "email": "admin@example.com"}
+                """;
+        mockMvc.perform(put("/api/v1/users/{id}", regular.getId())
+                        .with(httpBasic("kalle", PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("E-postadressen används redan."));
+    }
+
+    @Test
+    void registrationWithInvalidFieldsGives400WithFieldErrors() throws Exception {
+        String json = """
+                {"firstName": "", "lastName": "Användare", "username": "ogiltig",
+                 "phone": "070", "email": "inte-en-epost", "password": "kort"}
+                """;
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.detail").value("Valideringen misslyckades."))
+                .andExpect(jsonPath("$.errors.length()").value(3))
+                .andExpect(jsonPath("$.errors[?(@.field == 'firstName')].message").value("Förnamn måste anges."))
+                .andExpect(jsonPath("$.errors[?(@.field == 'email')].message").value("Ogiltig e-postadress."))
+                .andExpect(jsonPath("$.errors[?(@.field == 'password')].message")
+                        .value("Lösenordet måste vara 8–72 tecken."));
+
+        assertThat(userRepo.findByUsername("ogiltig")).isEmpty();
+    }
+
+    @Test
+    void registrationWithoutPasswordGives400() throws Exception {
+        String json = """
+                {"firstName": "Ny", "lastName": "Användare", "username": "utanlosen",
+                 "phone": "070", "email": "utanlosen@example.com"}
+                """;
+        mockMvc.perform(post("/api/v1/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("password"));
+    }
+
+    @Test
+    void updateWithTooShortNewPasswordGives400() throws Exception {
+        mockMvc.perform(put("/api/v1/users/{id}", regular.getId())
+                        .with(httpBasic("kalle", PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson("kalle", ", \"password\": \"kort\"", "")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("password"));
+
+        // Lösenordet är oförändrat
+        mockMvc.perform(get("/api/v1/users/{id}", regular.getId()).with(httpBasic("kalle", PASSWORD)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void invalidRoleGivesProblemDetail() throws Exception {
+        mockMvc.perform(post("/api/v1/users")
+                        .with(httpBasic("admin", PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(newUserJson("rollfel", "ROLE_GOD")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Ogiltig roll: ROLE_GOD"));
+    }
+
+    @Test
+    void getUnknownUserAsAdminGives404() throws Exception {
+        mockMvc.perform(get("/api/v1/users/{id}", 999_999).with(httpBasic("admin", PASSWORD)))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Användare med id 999999 hittades inte."));
+    }
+
+    @Test
+    void deleteUnknownUserGives404() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/{id}", 999_999).with(httpBasic("admin", PASSWORD)))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void deleteUserGives204() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/{id}", regular.getId()).with(httpBasic("admin", PASSWORD)))
+                .andExpect(status().isNoContent());
+        assertThat(userRepo.findById(regular.getId())).isEmpty();
+    }
+
+    @Test
+    void regularUserCannotDeleteUser() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/{id}", admin.getId()).with(httpBasic("kalle", PASSWORD)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anonymousCannotListUsers() throws Exception {
+        mockMvc.perform(get("/api/v1/users"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void wrongPasswordGives401() throws Exception {
+        mockMvc.perform(get("/api/v1/users/{id}", regular.getId()).with(httpBasic("kalle", "fel-losen")))
+                .andExpect(status().isUnauthorized());
     }
 }
