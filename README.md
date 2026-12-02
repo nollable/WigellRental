@@ -1,128 +1,213 @@
-WigellRental — Self-Hosted Car Rental Demo
+# WigellRental
 
-A car rental web application self-hosted on a Raspberry Pi 5 as a hands-on DevOps
-exercise. The goal of this project is not the application itself (it originates from
-a school assignment) but the infrastructure around it: containerization, network
-isolation, hardening, public exposure without open ports, and a full pull-based
-CI/CD pipeline.
+En biluthyrningsapp som körs självhostad på en Raspberry Pi 5 hemma, publikt på rental.kson.nu. Appen är en skoluppgift från utbildningen och innehåller bara testdata. Poängen med projektet är infrastrukturen runt den: containrar, nätverksisolering, publik åtkomst utan öppna portar och en CI/CD-kedja som deployar automatiskt.
 
-Stack
+## Teknik
 
+| | |
+|---|---|
+| Frontend | React 19 + Vite, serveras av nginx (unprivileged-imagen) |
+| Backend | Spring Boot 3.4, Java 21, Maven, JPA |
+| Databas | MySQL 8 |
+| Containrar | Docker Compose, multi-stage Dockerfiles |
+| CI/CD | GitHub Actions, GitHub Container Registry (ghcr.io), Watchtower |
+| Exponering | Cloudflare Tunnel, cloudflared som systemd-tjänst på Pi:n |
+| Värd | Raspberry Pi 5, Ubuntu 24.04 LTS, bootar från USB-SSD |
 
-Frontend — React/Vite, served by an unprivileged nginx container
-Backend — Spring Boot (Java 21), built with a multi-stage Maven Dockerfile
-Database — MySQL 8
-Orchestration — Docker Compose
-CI/CD — GitHub Actions, GitHub Container Registry (ghcr.io), Watchtower
-Edge — Cloudflare Tunnel
-Host — Raspberry Pi 5 running Ubuntu 24.04 LTS (booting from a USB SSD)
+## Hur det hänger ihop
 
-
-The frontend serves the static app and reverse-proxies /api/ requests to the
-backend, so the browser only ever talks to a single origin.
-
-Architecture
-
-```
-┌──────────── CI/CD ────────────┐
-git push → GitHub Actions builds
-ARM64 images → pushes to ghcr.io
-│
-│  (Watchtower on the Pi polls and pulls)
-▼
-Internet ──HTTPS──> Cloudflare ──tunnel──> [ Raspberry Pi 5 ]
-│
-frontend (nginx)
-│  proxies /api/
-backend (Spring Boot)
-│
-MySQL 8
+```mermaid
+flowchart LR
+    browser[Webbläsare] -->|HTTPS| cf[Cloudflare]
+    cf -->|tunnel| cfd
+    subgraph pi [Raspberry Pi 5]
+        cfd[cloudflared] -->|localhost:8090| fe[frontend<br/>nginx]
+        fe -->|/api/ via internal_app| be[backend<br/>Spring Boot]
+        be -->|internal_app| db[(MySQL 8)]
+    end
 ```
 
-Security & network isolation
+Cloudflare terminerar TLS. cloudflared på Pi:n håller en utgående anslutning till Cloudflare och trafiken kommer tillbaka den vägen, så routern behöver inga öppna portar. nginx serverar React-appen och proxar `/api/` till backenden. Webbläsaren pratar alltså bara med en origin.
 
-Network isolation is the central design constraint of this project. The application
-is treated as untrusted: if something compromises a public-facing container, it must
-not be able to reach anything else.
+Containrarna ligger på tre Docker-nät:
 
+| Nät | Containrar | Internet/hemnät |
+|---|---|---|
+| `public` | frontend | Ja |
+| `internal_app` | frontend, backend, db | Nej (`internal: true`) |
+| `updates` | watchtower | Ja, för att nå ghcr.io |
 
-Two separate Docker networks. An `internal_app` network (database + backend)
-and a `public` network. The backend and database live only on the internal
-network and are never reachable from the public side. Only the frontend bridges
-both networks — it is the single entry point.
-Hardened containers. Each service runs with `no-new-privileges` and drops all
-Linux capabilities (`cap_drop: ALL`) where the image allows it. The frontend uses
-an unprivileged nginx image rather than running as root.
-Ordered, health-gated startup. The database exposes a `healthcheck`, and the
-backend waits for `condition: service_healthy` before starting — so the backend
-never races a database that isn't ready yet.
-Secrets stay out of the repo. Database credentials live in a local `.env` file
-that is git-ignored, along with all tunnel credentials and certificates.
+Frontenden är den enda som sitter på både `public` och `internal_app`. Backend och databas finns bara på `internal_app`, har inga publicerade portar och kan inte nå något utanför nätet. Watchtower ligger för sig själv. Den styr containrarna via Docker-socketen och behöver inte dela nät med appen.
 
+Varför: det som går att nå från internet ska ha så lite som möjligt runt sig. Blir något publikt komprometterat ska det inte kunna ta sig vidare till resten av hemnätet. Backend och databas är avskurna, men frontenden kan fortfarande nå hemnätet via `public`. Att stänga det är nästa steg, antingen genom att köra cloudflared som container på ett internt nät eller med brandväggsregler i `DOCKER-USER`.
 
-Public access
+## Så kommer ny kod ut (CI/CD)
 
-The app is exposed to the internet through a Cloudflare Tunnel. The Pi sits
-behind CGNAT and has no inbound ports open — `cloudflared` runs as a systemd service
-and establishes an outbound connection to Cloudflare, which routes public HTTPS
-traffic back through the tunnel to the frontend. TLS is terminated by Cloudflare.
-
-This means the application is publicly reachable over HTTPS on a custom domain with
-zero open inbound ports on the home network.
-
-CI/CD
-
-The pipeline is fully automated and pull-based:
-
-
-CI — On every push to `main`, a GitHub Actions workflow builds both the
-frontend and backend images. Because the Pi runs on ARM64 while GitHub's runners
-are x86, the build uses QEMU/Buildx to produce `linux/arm64` images, which are
-then pushed to GitHub Container Registry (ghcr.io).
-CD — A Watchtower container on the Pi polls ghcr.io on an interval. When
-it detects a new image for a labelled container, it pulls it and recreates the
-container automatically. Only the frontend and backend are watched (via an
-explicit label); the database and Watchtower itself are left untouched.
-
-
-Why pull-based: the Pi is behind CGNAT and cannot receive inbound connections,
-so a push-style deploy is impossible. The Pi pulls its own updates instead — the
-same principle as GitOps (ArgoCD/Flux) in Kubernetes.
-
-The full loop: `git push` → Actions builds → ghcr.io → Watchtower pulls → live,
-with no manual step on the Pi.
-
-How it runs
-
-The stack runs from images pulled from ghcr.io (not built locally):
-
-```
-docker compose up -d
+```mermaid
+flowchart LR
+    push[Push till main] --> gha[GitHub Actions]
+    gha -->|ARM64-images| ghcr[ghcr.io]
+    wt[Watchtower på Pi:n] -->|kollar var 5:e minut| ghcr
+    wt -->|byter container| app[frontend + backend]
 ```
 
-Deployment of new versions is automatic on push; the Pi does not build anything
-itself. The compose file defines the networks, hardening, healthcheck, and the
-Watchtower service.
+1. Jag pushar till `main`.
+2. GitHub Actions bygger en image för frontenden och en för backenden. De byggs för Pi:ns ARM64-processor (via QEMU och Buildx, eftersom GitHubs byggservrar är x86).
+3. Imagesen läggs på ghcr.io med taggen `latest`.
+4. Watchtower på Pi:n kollar ghcr.io var 5:e minut. Finns en ny image hämtar den den och startar om containern med den. Bara frontend och backend är märkta för Watchtower, databasen rörs aldrig.
+5. Inget manuellt steg på Pi:n. Gamla images städas bort automatiskt.
 
-Repository layout
+Det är pull och inte push eftersom Pi:n ligger bakom CGNAT och inte kan nås utifrån. GitHub kan inte skicka något till den, så Pi:n hämtar själv.
+
+## Kom igång lokalt
+
+### Krav
+
+- Docker Desktop
+- Node.js 22
+- JDK 21 och IntelliJ IDEA
+- PowerShell (för `dev.ps1`)
+
+### Starta
+
+1. Starta databasen och frontenden:
+
+   ```powershell
+   .\dev.ps1
+   ```
+
+   Skriptet kör `docker compose -f docker-compose.dev.yml up -d` (MySQL på port 3307), installerar npm-paket om de saknas och startar Vite.
+
+2. Starta backenden i IntelliJ med run-konfigurationen **Backend (lokal dev)**. Den ligger i `koncernensBackend/carRentalBackend/.run/` och sätter:
+
+   | Variabel | Värde |
+   |---|---|
+   | `DB_USER` | `wigell` |
+   | `DB_PASSWORD` | `dev` |
+   | `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3307/rental?...` |
+   | `SPRING_PROFILES_ACTIVE` | `dev` |
+
+   Profilen `dev` slår på CORS för `http://localhost:5173`. I produktion finns ingen CORS-konfiguration.
+
+3. Öppna http://localhost:5173. Vite proxar `/api` till backenden på port 8080, på samma sätt som nginx gör i produktion.
+
+Backendens tester kör mot H2 i minnet och behöver ingen MySQL:
 
 ```
-docker-compose.yml          # the full stack: ghcr.io images, networks, hardening, Watchtower
-.github/workflows/ci.yml    # CI: builds ARM64 images and pushes to ghcr.io
-wigellfrontend/             # React/Vite app, Dockerfile, nginx.conf
-koncernensBackend/          # Spring Boot backend + Dockerfile
-infra/cloudflared/          # Cloudflare Tunnel config (no credentials)
-database.sql                # seed data for first-run database init
+cd koncernensBackend/carRentalBackend
+mvn verify
 ```
 
-Roadmap
+### Börja om från början
 
+```powershell
+docker compose -f docker-compose.dev.yml down -v
+docker compose -f docker-compose.dev.yml up -d
+```
 
-Kubernetes — migrating the stack to k3s as the next major step, reusing the
-same pull-based deployment thinking in a GitOps-style workflow.
+`-v` raderar databasvolymen. Vid nästa start läses `database.sql` in igen och användaren `wigell` skapas. Har du en dev-databas från före fas 1 behöver du göra det här en gång, annars finns inte användaren.
 
+## API
 
-Notes
+Alla routes ligger under `/api/v1`. Autentiseringen är HTTP Basic idag: frontenden kontrollerar inloggningen mot `/auth/login`, sparar Basic-uppgifterna i localStorage och skickar dem med varje anrop.
 
-This is a learning project. The application data is fake test data, and the focus
-throughout is on the operational and infrastructure side rather than the app code.
+### Cars
+
+| Metod | Route | Behörighet | Beskrivning |
+|---|---|---|---|
+| GET | `/cars` | Öppen | Alla bilar |
+| GET | `/cars/{id}` | Inloggad | En bil |
+| GET | `/cars/available?from=&to=` | Inloggad | Bilar utan aktiv bokning som överlappar perioden |
+| POST | `/cars` | Admin | Ny bil. Multipart med valfri bild |
+| PUT | `/cars/{id}` | Admin | Uppdatera bilens uppgifter. Multipart, utan bild |
+| DELETE | `/cars/{id}` | Admin | Ta bort en bil |
+
+### Bookings
+
+| Metod | Route | Behörighet | Beskrivning |
+|---|---|---|---|
+| GET | `/bookings` | Admin | Alla bokningar |
+| GET | `/bookings/active` | Admin | Aktiva bokningar |
+| GET | `/bookings/me` | Inloggad | Mina bokningar. 404 om det inte finns några |
+| GET | `/bookings/user/{userId}` | Admin | En användares bokningar. 404 om det inte finns några |
+| GET | `/bookings/{id}` | Ägaren eller admin | En bokning |
+| POST | `/bookings` | Bara `ROLE_USER` | Boka en bil. userId tas från inloggningen. En admin kan inte boka |
+| PUT | `/bookings/{id}` | Admin | Ändra datum, användare, bil och aktiv-flagga |
+| PUT | `/bookings/return/{id}` | Admin | Markera som returnerad: bokningen blir inaktiv och bilen ledig |
+| DELETE | `/bookings/{id}` | Admin | Ta bort en bokning |
+
+### Users
+
+| Metod | Route | Behörighet | Beskrivning |
+|---|---|---|---|
+| GET | `/users` | Admin | Alla användare |
+| GET | `/users/{id}` | Användaren själv eller admin | En användare |
+| POST | `/users` | Öppen | Registrering. Anonyma får alltid `ROLE_USER`. En inloggad admin kan välja `ROLE_USER` eller `ROLE_ADMIN` |
+| PUT | `/users/{id}` | Användaren själv eller admin | Uppdatera. Tomt lösenord betyder oförändrat. Bara admin kan ändra roll |
+| DELETE | `/users/{id}` | Admin | Ta bort en användare |
+
+Lösenord, även hashar, finns aldrig med i något svar.
+
+### Auth
+
+| Metod | Route | Behörighet | Beskrivning |
+|---|---|---|---|
+| POST | `/auth/login` | Öppen | Tar `username` och `password`. Svarar med `id`, `username` och `isAdmin`, eller 401 |
+
+## Projektstruktur
+
+```
+WigellRental/
+├── .github/workflows/ci.yml            bygger ARM64-images och pushar till ghcr.io
+├── infra/cloudflared/config.yml        tunnelns ingress-regler, utan credentials
+├── koncernensBackend/carRentalBackend/
+│   ├── .run/                           IntelliJ-run-konfiguration för lokal dev
+│   ├── Dockerfile                      multi-stage: Maven-bygge, sedan bara JRE
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/com/wigell/
+│       │   ├── config/                 SecurityConfig och CORS för dev-profilen
+│       │   ├── controllers/            REST-endpoints
+│       │   ├── dao/                    Spring Data JPA-repositories
+│       │   ├── dto/                    request- och response-records
+│       │   ├── entities/               JPA-entiteter: User, Car, Booking
+│       │   └── services/               affärslogik
+│       └── test/                       integrationstester mot H2
+├── wigellfrontend/
+│   ├── Dockerfile                      Vite-bygge, sedan nginx-unprivileged
+│   ├── nginx.conf                      SPA-fallback och proxy av /api/ till backenden
+│   ├── vite.config.js                  dev-proxy av /api till localhost:8080
+│   └── src/
+│       ├── components/                 tabeller, modaler, bilkort, navigering
+│       ├── layouts/                    MainLayout
+│       ├── pages/                      sidor, med admin/ och user/ i egna mappar
+│       └── styles/                     CSS per komponent
+├── database.sql                        schema och testdata, läses in vid första start
+├── dev.ps1                             startar dev-databasen och Vite
+├── docker-compose.yml                  produktion på Pi:n
+└── docker-compose.dev.yml              lokal dev: bara MySQL på port 3307
+```
+
+## Säkerhet
+
+- **Isolerade Docker-nät.** Backend och databas finns bara på `internal_app`, som är `internal: true`: inga publicerade portar och ingen väg ut till internet eller hemnätet. Frontenden är enda vägen in. Watchtower ligger på ett eget nät.
+- **Härdade containrar.** db, backend och frontend kör med `no-new-privileges`. Backend och frontend släpper dessutom alla Linux-capabilities (`cap_drop: ALL`).
+- **nginx utan root.** Frontenden bygger på `nginxinc/nginx-unprivileged` och lyssnar på port 8080.
+- **Uppstart styrd av healthcheck.** Databasen har en healthcheck och backenden startar först när den svarar (`condition: service_healthy`).
+- **Hemligheter i .env.** Lösenorden ligger i en `.env` på Pi:n som git ignorerar, precis som tunnelns credentials.
+- **Egen databasanvändare.** Backenden loggar in med `DB_USER`/`DB_PASSWORD`, inte root. Under övergången får backend-containern fortfarande `MYSQL_ROOT_PASSWORD`. Den tas bort när den nya imagen har kört stabilt.
+- **Inga öppna portar i routern.** cloudflared öppnar en utgående tunnel, så inget behöver portforwardas. Frontendens port 8090 publiceras bara på `127.0.0.1`, så cloudflared på Pi:n når den men inte resten av hemnätet.
+- **Kvar att göra.** Frontenden kan fortfarande nå hemnätet via `public`. Nästa steg är cloudflared som container eller `DOCKER-USER`-regler.
+
+## Status och vad som är på gång
+
+Backenden kommer från utbildningen och hade en del brister. Jag rättar upp den i faser:
+
+- **Fas 1: säkerhetshål och DTO:er.** Klar. Registrering kan inte ge admin, inga lösenord i svar, DTO:er i stället för entiteter, CORS bara i dev och egen databasanvändare.
+- **Fas 2: felhantering och validering.** Global felhantering med `ProblemDetail` och validering av indata.
+- **Fas 3: bokningslogik.** Dubbelbokning, `booked`-flaggan på bilen och returflödet.
+- **Därefter:** byte från Basic auth, Flyway för databasmigreringar, Actuator och fler tester.
+
+När backenden är klar är nästa steg att flytta stacken till k3s.
+
+README skriven med hjälp av AI utifrån projektets kod, granskad av mig.
