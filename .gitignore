@@ -22,3 +22,6 @@ db_data/
 *.pem
 infra/cloudflared/*.json
 cert.pem
+
+# Claude
+.claude/settings.local.json
