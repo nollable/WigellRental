@@ -11,7 +11,7 @@ Svara och skriv kommentarer på svenska. Kod, identifierare och commit-ämnen f�
 - `wigellfrontend/` React 19 + Vite, serveras av nginx som också proxar `/api/` till backenden
 - `docker-compose.yml` produktion på Pi:n (db, backend, frontend, watchtower)
 - `docker-compose.dev.yml` lokal dev: bara MySQL på port 3307 (lösen `dev`)
-- `.github/workflows/ci.yml` bygger ARM64-images och pushar till ghcr.io vid push till `main`
+- `.github/workflows/ci.yml` kör backend- och frontendtester vid push och PR mot `main`; vid push till `main` byggs sedan ARM64-images (`latest` + `sha-<kort sha>`) och pushas till ghcr.io
 
 ## VIKTIGT: main = produktion
 
