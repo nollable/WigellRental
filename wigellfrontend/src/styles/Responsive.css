@@ -31,7 +31,8 @@
    =========================================== */
 @media (max-width: 1024px) {
   .layout-container {
-    grid-template-columns: 200px 1fr;
+    --nav-w-open: 200px;
+    grid-template-columns: var(--nav-w) 1fr;
     grid-template-rows: 90px auto auto;
     height: auto;
     min-height: 100vh;
@@ -126,6 +127,11 @@
     color: var(--text-strong);
   }
 
+  /* På mobil används hamburgaren i stället för infällning */
+  .nav-collapse-btn {
+    display: none;
+  }
+
   /* Tre streck → kryss */
   .menu-toggle-bars {
     display: flex;
@@ -186,11 +192,12 @@
       visibility 0s linear 0s;
   }
 
-  /* Lite luft så att fokusringen på inputs inte klipps */
+  /* Lite luft i sidled så att fokusringen på inputs inte klipps.
+     Ingen vertikal padding, den skulle synas som en remsa när menyn är stängd. */
   .layout-nav > .nav-container {
     min-height: 0;
     overflow: hidden;
-    padding: 0 4px 4px;
+    padding: 0 4px;
     margin: 0 -4px;
   }
 
