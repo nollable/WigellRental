@@ -15,7 +15,11 @@ services:
     ports:
       - "3307:3306"
     volumes:
-      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+      # Schema och seeddata, samma som i produktion. Körs bara när volymen är tom.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # Bilbilderna. 00-copy-images.sh kopierar dem till secure_file_priv, där seeden
+      # läser in dem med LOAD_FILE (se kommentaren i skriptet om varför de inte monteras direkt).
+      - ./db/images/cars:/seed-images/cars:ro
       - db_data_dev:/var/lib/mysql
 
 volumes:

@@ -1,7 +1,6 @@
 {
   "permissions": {
     "deny": [
-      "Read(./database.sql)",
       "Read(./**/target/**)",
       "Read(./**/dist/**)",
       "Read(./**/node_modules/**)",
