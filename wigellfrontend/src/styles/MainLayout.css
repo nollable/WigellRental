@@ -3,9 +3,13 @@
    =========================================== */
 
 .layout-container {
+  /* Sidomenyns bredd. --nav-w krymper till en smal list när menyn fälls in. */
+  --nav-w-open: 260px;
+  --nav-w: var(--nav-w-open);
   display: grid;
   grid-template-rows: 90px auto;
-  grid-template-columns: 260px auto 260px;
+  grid-template-columns: var(--nav-w) auto 260px;
+  transition: grid-template-columns 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
   height: 100vh;
   background: var(--bg-app);
   color: var(--text);
@@ -34,6 +38,15 @@
   object-fit: contain;
 }
 
+/* Loggan är svart på vit bakgrund. I mörkt tema inverteras den och
+   blandas med "screen", så att den vita rutan försvinner. Samma sak
+   för vattenstämpeln i innehållet. */
+[data-theme='dark'] .layout-header img,
+[data-theme='dark'] .layout-content::before {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
 /* ===========================================
    NAVIGATION (LEFT SIDEBAR)
    =========================================== */
@@ -44,6 +57,65 @@
   padding-right: 10px;
   border-right: 1px solid var(--border);
   background-color: var(--bg-chrome);
+}
+
+/* ===== Fäll in/ut sidomenyn (dator & padda) ===== */
+.nav-collapse-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: -8px 0 4px auto; /* uppe till höger i menyn */
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.nav-collapse-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--text-strong);
+}
+
+.nav-collapse-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.nav-collapse-btn svg {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 641px) {
+  .layout-container.nav-collapsed {
+    --nav-w: 56px;
+  }
+
+  .layout-nav {
+    overflow-x: clip; /* innehållet klipps medan listen krymper */
+  }
+
+  /* Fast bredd så att texten inte radbryts om under animationen */
+  .layout-nav > .nav-container {
+    width: calc(var(--nav-w-open) - 20px);
+    transition:
+      opacity 0.25s ease 0.12s,
+      visibility 0s linear 0s;
+  }
+
+  .nav-collapsed .layout-nav > .nav-container {
+    opacity: 0;
+    visibility: hidden; /* går inte att tabba till när menyn är infälld */
+    transition:
+      opacity 0.15s ease,
+      visibility 0s linear 0.15s;
+  }
+
+  .nav-collapsed .nav-collapse-btn svg {
+    transform: rotate(180deg);
+  }
 }
 
 /* Nav list */

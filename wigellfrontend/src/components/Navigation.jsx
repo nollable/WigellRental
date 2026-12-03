@@ -15,8 +15,10 @@ export default function Navigation() {
   const navRef = useRef(null)
   const indicatorRef = useRef(null)
 
-  // Flytta indikatorn till den aktiva länken. offsetTop påverkas inte av
-  // transform, så hover- och inslide-animationerna stör inte mätningen.
+  // Flytta indikatorn till den aktiva länken. Mäts med getBoundingClientRect
+  // i stället för offsetTop: ett <li> mitt i sin inslide-animation blir
+  // tillfälligt offsetParent i Chrome och ger då fel värde. Animationerna
+  // flyttar bara i sidled, så Y-led blir rätt ändå.
   useLayoutEffect(() => {
     const nav = navRef.current
     const indicator = indicatorRef.current
@@ -27,9 +29,11 @@ export default function Navigation() {
         indicator.style.opacity = '0'
         return
       }
+      const linkBox = active.getBoundingClientRect()
+      const top = linkBox.top - nav.getBoundingClientRect().top
       indicator.style.opacity = '1'
-      indicator.style.height = `${active.offsetHeight}px`
-      indicator.style.transform = `translateY(${active.offsetTop}px)`
+      indicator.style.height = `${linkBox.height}px`
+      indicator.style.transform = `translateY(${top}px)`
 
       // Första placeringen ska inte glida in från toppen
       if (!indicator.dataset.ready) {

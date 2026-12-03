@@ -10,13 +10,24 @@ import '../styles/Responsive.css'
 export default function MainLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // Sidomenyn på dator/padda kan fällas in. Valet sparas mellan besök.
+  const [navCollapsed, setNavCollapsed] = useState(
+    () => localStorage.getItem('navCollapsed') === 'true',
+  )
+
+  const toggleNavCollapsed = () => {
+    const next = !navCollapsed
+    localStorage.setItem('navCollapsed', String(next))
+    setNavCollapsed(next)
+  }
+
   // Stäng mobilmenyn när man klickar på en länk
   const handleNavClick = (e) => {
     if (e.target.closest('a')) setMenuOpen(false)
   }
 
   return (
-    <div className="layout-container">
+    <div className={`layout-container${navCollapsed ? ' nav-collapsed' : ''}`}>
       <header className="layout-header header-fade">
         <img src="/KoncernLogga.png" alt="Wigell logga" />
         <h1>WigellRentals</h1>
@@ -37,9 +48,30 @@ export default function MainLayout({ children }) {
       </header>
 
       <aside
+        id="sidomeny"
         className={`layout-nav${menuOpen ? ' open' : ''}`}
         onClick={handleNavClick}
       >
+        <button
+          type="button"
+          className="nav-collapse-btn"
+          aria-controls="sidomeny"
+          aria-expanded={!navCollapsed}
+          aria-label={navCollapsed ? 'Fäll ut menyn' : 'Fäll in menyn'}
+          title={navCollapsed ? 'Fäll ut menyn' : 'Fäll in menyn'}
+          onClick={toggleNavCollapsed}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M15 6l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
         <Navigation />
       </aside>
 

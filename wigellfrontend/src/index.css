@@ -114,7 +114,7 @@
   --promo-code-bg: rgba(240, 160, 40, 0.08);
   --pi-border: #e0457a;
   --pi-bg: rgba(197, 26, 74, 0.12);
-  --watermark-opacity: 0.04;
+  --watermark-opacity: 0.06;
 }
 
 [data-theme='dark'] ::selection {
