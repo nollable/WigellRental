@@ -1,18 +1,83 @@
-name: Build and push images
+name: Test, build and push images
 
-# När ska detta köras? Vid varje push till main-grenen.
+# När ska detta köras? Vid varje push till main-grenen och vid pull requests mot main.
+# På PR:er körs bara testerna; images byggs och pushas bara vid push till main.
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
-# Behörigheter workflow:en behöver för att kunna pusha till ghcr.io
+# Grundbehörighet för alla jobb: bara läsa koden. Byggjobbet får skrivrätt till ghcr.io nedan.
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  build:
+  # Backendens tester (kör mot H2 i minnet, ingen MySQL behövs)
+  test-backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: koncernensBackend/carRentalBackend
+
+    steps:
+      # Hämta ut koden från repot till byggservern
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Java 21 och cache för Maven-beroenden, så att de inte laddas ner varje gång
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: koncernensBackend/carRentalBackend/pom.xml
+
+      # Kompilera och kör alla tester. -B = batch-läge, ingen interaktiv utskrift.
+      - name: Test
+        run: mvn -B verify
+
+  # Frontendens lint och bygge
+  test-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wigellfrontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Node 22 och cache för npm-paket
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: wigellfrontend/package-lock.json
+
+      # npm ci installerar exakt det som står i package-lock.json
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+  build:
+    # Bygg bara om båda testjobben gått igenom, och aldrig på PR:er.
+    # Då når inget produktion (Watchtower) utan gröna tester.
+    needs: [test-backend, test-frontend]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    # Behörigheter jobbet behöver för att kunna pusha till ghcr.io
+    permissions:
+      contents: read
+      packages: write
 
     # Bygg båda images via en matris – samma steg körs en gång per service.
     strategy:
@@ -44,6 +109,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Räkna fram taggar och OCI-labels. latest är den Watchtower följer;
+      # sha-<kort sha> gör att varje bygge finns kvar och går att rulla tillbaka till.
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/wigell-${{ matrix.name }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=sha-,format=short
+
       # Bygg imagen för ARM64 och pusha den till ghcr.io
       - name: Build and push ${{ matrix.name }}
         uses: docker/build-push-action@v6
@@ -51,4 +127,5 @@ jobs:
           context: ${{ matrix.context }}
           platforms: linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/wigell-${{ matrix.name }}:latest
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

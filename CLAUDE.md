@@ -9,9 +9,11 @@ Svara och skriv kommentarer på svenska. Kod, identifierare och commit-ämnen f�
 
 - `koncernensBackend/carRentalBackend/` Spring Boot 3, Java 21, Maven, MySQL 8 (JPA)
 - `wigellfrontend/` React 19 + Vite, serveras av nginx som också proxar `/api/` till backenden
+- `db/init/` schema och seeddata som MySQL-containern läser in vid första start (se Databas nedan)
+- `db/images/cars/` bilbilderna som seeden läser in
 - `docker-compose.yml` produktion på Pi:n (db, backend, frontend, watchtower)
 - `docker-compose.dev.yml` lokal dev: bara MySQL på port 3307 (lösen `dev`)
-- `.github/workflows/ci.yml` bygger ARM64-images och pushar till ghcr.io vid push till `main`
+- `.github/workflows/ci.yml` kör backend- och frontendtester vid push och PR mot `main`; vid push till `main` byggs sedan ARM64-images (`latest` + `sha-<kort sha>`) och pushas till ghcr.io
 
 ## VIKTIGT: main = produktion
 
@@ -42,10 +44,26 @@ Starta inte backenden själv; säg till om något behöver testas manuellt.
 
 Ett steg är klart först när `mvn verify` och `npm run build` går igenom.
 
+## Databas
+
+Schema och testdata ligger i `db/init/` och körs av mysql-imagen (`/docker-entrypoint-initdb.d`)
+i bokstavsordning, men bara när databasvolymen är tom:
+- `00-copy-images.sh` kopierar bilderna från `/seed-images/cars` (read-only-montering av
+  `db/images/cars/`) till `secure_file_priv` (`/var/lib/mysql-files/cars`). Bilderna kan inte monteras
+  direkt där, eftersom entrypointen gör chown på katalogen och då inte startar mot en read-only-montering.
+- `01-schema.sql` skapar `user`, `car` och `booking`, med samma kolumner som entiteterna. Inga
+  främmande nycklar än (fas 3). Ändras en entitet ska schemat ändras i samma commit.
+- `02-seed.sql` är handskriven testdata: 6 användare (bcrypt-hashar), 8 bilar (bilder via `LOAD_FILE`)
+  och bokningar med datum relativt `CURDATE()`. `no_of_orders` och `car.booked` räknas fram från
+  bokningarna. Saknar någon bil bild efter seeden avbryts initieringen med ett CHECK-fel.
+
+Seedkonton: `admin`/`admin1234`, `demo123`/`demo123`, övriga `test1234` (se README).
+
+Läs in seeden på nytt lokalt: `docker compose -f docker-compose.dev.yml down -v`, sedan `up -d`.
+Nya bcrypt-hashar ska genereras på riktigt (`$2a$10$`) och kontrolleras, aldrig hittas på.
+
 ## Rör inte / läs inte
 
-- `database.sql` är en dump med bilder som base64 (flera hundra tusen tecken). Läs den aldrig.
-  Behövs schemat, utgå från entiteterna eller använd `grep -n "CREATE TABLE" -A 15 database.sql`.
 - `target/`, `dist/`, `node_modules/`, `Styleguide/`
 - `.env`, `*.pem`, cloudflared-credentials
 - `infra/`, `docker-compose.yml` och CI-workflowen ändras bara om uppgiften uttryckligen säger det

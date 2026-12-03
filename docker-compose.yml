@@ -9,7 +9,11 @@ services:
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+      # Schema och seeddata. Körs bara när db_data är tom (första start).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # Bilbilderna. 00-copy-images.sh kopierar dem till secure_file_priv, där seeden
+      # läser in dem med LOAD_FILE (se kommentaren i skriptet om varför de inte monteras direkt).
+      - ./db/images/cars:/seed-images/cars:ro
       - db_data:/var/lib/mysql
     networks:
       - internal_app

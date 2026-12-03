@@ -45,17 +45,21 @@ Varför: det som går att nå från internet ska ha så lite som möjligt runt s
 
 ```mermaid
 flowchart LR
-    push[Push till main] --> gha[GitHub Actions]
+    push[Push till main] --> test[Tester<br/>backend + frontend]
+    test -->|gröna| gha[Bygge]
     gha -->|ARM64-images| ghcr[ghcr.io]
     wt[Watchtower på Pi:n] -->|kollar var 5:e minut| ghcr
     wt -->|byter container| app[frontend + backend]
 ```
 
 1. Jag pushar till `main`.
-2. GitHub Actions bygger en image för frontenden och en för backenden. De byggs för Pi:ns ARM64-processor (via QEMU och Buildx, eftersom GitHubs byggservrar är x86).
-3. Imagesen läggs på ghcr.io med taggen `latest`.
-4. Watchtower på Pi:n kollar ghcr.io var 5:e minut. Finns en ny image hämtar den den och startar om containern med den. Bara frontend och backend är märkta för Watchtower, databasen rörs aldrig.
-5. Inget manuellt steg på Pi:n. Gamla images städas bort automatiskt.
+2. GitHub Actions kör först två testjobb parallellt: `mvn verify` för backenden och `npm run lint` + `npm run build` för frontenden. Går något av dem inte igenom byggs inga images, och inget når produktion. Samma testjobb körs på varje pull request mot `main`, men där byggs aldrig några images.
+3. GitHub Actions bygger en image för frontenden och en för backenden. De byggs för Pi:ns ARM64-processor (via QEMU och Buildx, eftersom GitHubs byggservrar är x86).
+4. Imagesen läggs på ghcr.io med två taggar: `latest` och `sha-<kort commit-sha>`, plus OCI-labels som pekar på källkoden och commiten.
+5. Watchtower på Pi:n kollar ghcr.io var 5:e minut. Finns en ny image hämtar den den och startar om containern med den. Bara frontend och backend är märkta för Watchtower, databasen rörs aldrig.
+6. Inget manuellt steg på Pi:n. Gamla images städas bort automatiskt.
+
+Watchtower följer bara `latest`. sha-taggarna finns för att kunna rulla tillbaka: sätt `image: ghcr.io/nollable/wigell-backend:sha-abc1234` i `docker-compose.yml` på Pi:n och kör `docker compose up -d backend`. Så länge taggen inte är `latest` rör Watchtower inte containern. Byt tillbaka till `latest` när felet är rättat.
 
 Det är pull och inte push eftersom Pi:n ligger bakom CGNAT och inte kan nås utifrån. GitHub kan inte skicka något till den, så Pi:n hämtar själv.
 
@@ -105,7 +109,25 @@ docker compose -f docker-compose.dev.yml down -v
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-`-v` raderar databasvolymen. Vid nästa start läses `database.sql` in igen och användaren `wigell` skapas. Har du en dev-databas från före fas 1 behöver du göra det här en gång, annars finns inte användaren.
+`-v` raderar databasvolymen. Vid nästa start läser MySQL in allt i `db/init/` på nytt, i bokstavsordning, och skapar användaren `wigell`:
+
+| Fil | Vad den gör |
+|---|---|
+| `00-copy-images.sh` | Kopierar bilbilderna från `db/images/cars/` till MySQL:s `secure_file_priv`-katalog, så att seeden får läsa dem |
+| `01-schema.sql` | Skapar tabellerna `user`, `car` och `booking` |
+| `02-seed.sql` | Handskriven testdata: användare, bilar med bilder och bokningar |
+
+Bokningarnas datum är relativa till dagens datum, så det finns alltid en pågående bokning, två kommande, två avslutade och en avbokad. `no_of_orders` och bilarnas `booked` räknas fram från bokningarna. Bilderna läses in med `LOAD_FILE()`, som ger tyst NULL om något är fel. Seeden kontrollerar därför till sist att alla bilar har en bild och avbryter annars initieringen. Containern startar då inte, och felet syns i `docker compose -f docker-compose.dev.yml logs db`.
+
+### Seedkonton
+
+| Användarnamn | Lösenord | Roll | |
+|---|---|---|---|
+| `admin` | `admin1234` | Admin | **Byt lösenordet i produktion** |
+| `demo123` | `demo123` | Användare | Demokontot på startsidan, har en kommande bokning |
+| `anna.lindqvist`, `erik.johansson`, `sara.nilsson`, `johan.berg` | `test1234` | Användare | |
+
+Lösenorden är bcrypt-hashar i seeden. Lösenorden i tabellen är publika, så i produktion ska åtminstone admin-lösenordet bytas direkt efter att databasen skapats (logga in som admin, gå till Admin – Användare och redigera `admin`; minst 8 tecken).
 
 ## API
 
@@ -176,7 +198,10 @@ Lösenord, även hashar, finns aldrig med i något svar.
 
 ```
 WigellRental/
-├── .github/workflows/ci.yml            bygger ARM64-images och pushar till ghcr.io
+├── .github/workflows/ci.yml            tester, sedan ARM64-images till ghcr.io
+├── db/
+│   ├── init/                           schema och seeddata, läses in vid första start
+│   └── images/cars/                    bilbilderna som seeden läser in
 ├── infra/cloudflared/config.yml        tunnelns ingress-regler, utan credentials
 ├── koncernensBackend/carRentalBackend/
 │   ├── .run/                           IntelliJ-run-konfiguration för lokal dev
@@ -200,7 +225,6 @@ WigellRental/
 │       ├── layouts/                    MainLayout
 │       ├── pages/                      sidor, med admin/ och user/ i egna mappar
 │       └── styles/                     CSS per komponent
-├── database.sql                        schema och testdata, läses in vid första start
 ├── dev.ps1                             startar dev-databasen och Vite
 ├── docker-compose.yml                  produktion på Pi:n
 └── docker-compose.dev.yml              lokal dev: bara MySQL på port 3307
@@ -213,7 +237,7 @@ WigellRental/
 - **nginx utan root.** Frontenden bygger på `nginxinc/nginx-unprivileged` och lyssnar på port 8080.
 - **Uppstart styrd av healthcheck.** Databasen har en healthcheck och backenden startar först när den svarar (`condition: service_healthy`).
 - **Hemligheter i .env.** Lösenorden ligger i en `.env` på Pi:n som git ignorerar, precis som tunnelns credentials.
-- **Egen databasanvändare.** Backenden loggar in med `DB_USER`/`DB_PASSWORD`, inte root. Under övergången får backend-containern fortfarande `MYSQL_ROOT_PASSWORD`. Den tas bort när den nya imagen har kört stabilt.
+- **Egen databasanvändare.** Backenden loggar in med `DB_USER`/`DB_PASSWORD`, inte root.
 - **Inga öppna portar i routern.** cloudflared öppnar en utgående tunnel, så inget behöver portforwardas. Frontendens port 8090 publiceras bara på `127.0.0.1`, så cloudflared på Pi:n når den men inte resten av hemnätet.
 - **Kvar att göra.** Frontenden kan fortfarande nå hemnätet via `public`. Nästa steg är cloudflared som container eller `DOCKER-USER`-regler.
 
@@ -222,7 +246,7 @@ WigellRental/
 Backenden kommer från utbildningen och hade en del brister. Jag rättar upp den i faser:
 
 - **Fas 1: säkerhetshål och DTO:er.** Klar. Registrering kan inte ge admin, inga lösenord i svar, DTO:er i stället för entiteter, CORS bara i dev och egen databasanvändare.
-- **Fas 2: felhantering och validering.** Global felhantering med `ProblemDetail` och validering av indata.
+- **Fas 2: felhantering och validering.** Klar. Global felhantering med `ProblemDetail` och validering av indata.
 - **Fas 3: bokningslogik.** Dubbelbokning, `booked`-flaggan på bilen och returflödet.
 - **Därefter:** byte från Basic auth, Flyway för databasmigreringar, Actuator och fler tester.
 

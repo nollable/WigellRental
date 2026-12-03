@@ -1,0 +1,3 @@
+# Filerna i db/init körs inne i Linux-containern. Med CRLF (core.autocrlf på Windows)
+# går skalskriptet sönder, så de checkas alltid ut med LF.
+db/init/** text eol=lf
