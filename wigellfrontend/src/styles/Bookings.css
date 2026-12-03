@@ -13,7 +13,7 @@
 
 /* ===== SINGLE BOOKING CARD (rensad) ===== */
 .booking-card {
-  color: #222; /* valfritt, annars tas denna bort också */
+  color: var(--text); /* valfritt, annars tas denna bort också */
 }
 
 .booking-card:hover {
@@ -26,7 +26,7 @@
   font-size: 20px;
   font-weight: 600;
   padding-bottom: 8px;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--border-soft);
   margin-bottom: 12px;
 }
 
@@ -50,14 +50,14 @@
 
 /* ACTIVE STATUS = GREEN */
 .status-active {
-  background: #c8ffe0;
-  color: #0c593c;
-  border: 1px solid #95f5ca;
+  background: var(--status-active-bg);
+  color: var(--status-active-text);
+  border: 1px solid var(--status-active-border);
 }
 
 /* INACTIVE STATUS = RED */
 .status-ended {
-  background: #ffd2d2;
-  color: #7a1b1b;
-  border: 1px solid #ffb3b3;
+  background: var(--status-ended-bg);
+  color: var(--status-ended-text);
+  border: 1px solid var(--status-ended-border);
 }

@@ -11,7 +11,7 @@
 /* Info text */
 .bookcar-info-text {
   font-size: 15px;
-  color: #444;
+  color: var(--text-secondary);
 }
 
 /* Results section */
@@ -26,4 +26,63 @@
   gap: 20px;
   justify-content: flex-start;
   margin-top: 20px;
+}
+
+/* ===== Datumväljaren i mörkt tema =====
+   react-datepicker har egna ljusa färger, här skrivs de över. */
+[data-theme='dark'] .react-datepicker {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme='dark'] .react-datepicker__header {
+  background: var(--surface-muted);
+  border-bottom-color: var(--border);
+}
+
+[data-theme='dark'] .react-datepicker__current-month,
+[data-theme='dark'] .react-datepicker__day-name,
+[data-theme='dark'] .react-datepicker__day {
+  color: var(--text);
+}
+
+[data-theme='dark'] .react-datepicker__day:hover {
+  background: var(--surface-hover);
+}
+
+[data-theme='dark'] .react-datepicker__day--outside-month,
+[data-theme='dark'] .react-datepicker__day--disabled {
+  color: var(--text-muted);
+}
+
+[data-theme='dark'] .react-datepicker__day--keyboard-selected {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+[data-theme='dark'] .react-datepicker__day--in-selecting-range {
+  background: var(--accent-ring);
+  color: var(--text);
+}
+
+[data-theme='dark'] .react-datepicker__day--selected,
+[data-theme='dark'] .react-datepicker__day--in-range,
+[data-theme='dark'] .react-datepicker__day--range-start,
+[data-theme='dark'] .react-datepicker__day--range-end {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+[data-theme='dark'] .react-datepicker__day--selected:hover,
+[data-theme='dark'] .react-datepicker__day--in-range:hover {
+  background: var(--accent-hover);
+}
+
+[data-theme='dark'] .react-datepicker__navigation-icon::before {
+  border-color: var(--text-muted);
+}
+
+[data-theme='dark'] .react-datepicker__navigation:hover *::before {
+  border-color: var(--text);
 }

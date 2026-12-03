@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Navigation from '../components/Navigation'
 import Promos from '../components/Promos'
 import KonamiCar from '../components/KonamiCar'
+import ThemeToggle from '../components/ThemeToggle'
 import '../layout.css'
 import '../styles/MainLayout.css'
 import '../styles/Responsive.css'
@@ -19,6 +20,7 @@ export default function MainLayout({ children }) {
       <header className="layout-header header-fade">
         <img src="/KoncernLogga.png" alt="Wigell logga" />
         <h1>WigellRentals</h1>
+        <ThemeToggle />
         <button
           className="menu-toggle"
           aria-label="Meny"

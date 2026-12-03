@@ -3,8 +3,8 @@
   width: 100%;
   border-collapse: collapse;
   margin-top: 25px;
-  background: #ffffff;
-  color: #222;
+  background: var(--surface);
+  color: var(--text);
   font-size: 15px;
   border-radius: 10px;
   overflow: hidden;
@@ -15,36 +15,36 @@
 .admin-table th {
   cursor: pointer;
   padding: 14px 18px; 
-  background: #f5f6fa;
+  background: var(--surface-muted);
   text-align: left;
   font-weight: 600;
-  color: #333;
-  border-bottom: 2px solid #ececec;
+  color: var(--text-label);
+  border-bottom: 2px solid var(--border-soft);
   transition: 0.15s ease;
 }
 
 .admin-table th:hover {
-  background: #ebedf3;
+  background: var(--surface-muted-hover);
 }
 
 /* ===== CELLS ===== */
 .admin-table td {
   padding: 14px 18px; 
-  border-bottom: 1px solid #efefef;
+  border-bottom: 1px solid var(--border-soft);
 }
 
 /* ===== ROW STRIPES ===== */
 .row-even {
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .row-odd {
-  background: #fafafa;
+  background: var(--row-odd);
 }
 
 /* ===== ROW HOVER ===== */
 .admin-table tr:hover {
-  background: #f0f4ff;
+  background: var(--row-hover);
 }
 
 /* ============================================
@@ -76,12 +76,12 @@
 
 /* RETURN — Purple */
 .return-btn {
-  border: 1px solid #ccc;
-  background: #fff;
+  border: 1px solid var(--border-btn);
+  background: var(--surface);
 }
 
 .return-btn:hover {
-  background: #f2f2f2;
+  background: var(--surface-hover);
 }
 
 /* 🗑 DELETE — Soft Coral */

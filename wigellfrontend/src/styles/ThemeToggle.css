@@ -1,0 +1,82 @@
+.theme-toggle {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+  border-color: var(--border-btn-hover);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  overflow: visible;
+}
+
+/* ===== Sol → måne =====
+   !important + två klasser så att .theme-transition i index.css
+   inte skriver över ikonens egna övergångar under bytet. */
+.theme-toggle .theme-toggle-core {
+  transition: r 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) !important;
+}
+
+.theme-toggle .theme-toggle-cutout {
+  transition: transform 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) !important;
+}
+
+.theme-toggle .theme-toggle-rays {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.3s ease !important;
+}
+
+[data-theme='dark'] .theme-toggle-core {
+  r: 8px;
+}
+
+[data-theme='dark'] .theme-toggle-cutout {
+  transform: translate(-6px, 3px);
+}
+
+[data-theme='dark'] .theme-toggle-rays {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .theme-toggle-core,
+  .theme-toggle .theme-toggle-cutout,
+  .theme-toggle .theme-toggle-rays {
+    transition: none !important;
+  }
+}
+
+/* Mobil: till vänster i headern, hamburgaren sitter till höger */
+@media (max-width: 640px) {
+  .theme-toggle {
+    right: auto;
+    left: 12px;
+  }
+}

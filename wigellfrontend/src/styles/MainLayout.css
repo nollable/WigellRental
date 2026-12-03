@@ -7,8 +7,8 @@
   grid-template-rows: 90px auto;
   grid-template-columns: 260px auto 260px;
   height: 100vh;
-  background: #f5f5f5;
-  color: #222;
+  background: var(--bg-app);
+  color: var(--text);
   overflow: visible; /* IMPORTANT FIX */
 }
 
@@ -18,8 +18,8 @@
 
 .layout-header {
   grid-column: 1 / 4;
-  background: #ffffff;
-  border-bottom: 1px solid #e0e0e0;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -41,8 +41,8 @@
   padding: 20px 0;
   padding-left: 10px;
   padding-right: 10px;
-  border-right: 1px solid #e0e0e0;
-  background-color: white;
+  border-right: 1px solid var(--border);
+  background-color: var(--bg-chrome);
 }
 
 /* Nav list */
@@ -67,7 +67,7 @@
   display: inline-block;
   padding: 3px 0;
   text-decoration: none;
-  color: #313131;
+  color: var(--nav-text);
   font-weight: 500;
   transition: color 0.25s ease;
 }
@@ -80,12 +80,12 @@
   bottom: -3px;
   height: 2px;
   width: 0;
-  background: #000;
+  background: var(--accent-text);
   transition: width 0.25s ease;
 }
 
 .layout-nav a:hover {
-  color: #000;
+  color: var(--text-strong);
 }
 
 .layout-nav a:hover::after {
@@ -97,7 +97,7 @@
    =========================================== */
 
 .layout-content {
-  background: #fafafa;
+  background: var(--bg-content);
   padding: 30px;
   overflow-y: auto;
   position: relative;
@@ -115,7 +115,7 @@
   background-size: 40%;
   background-repeat: no-repeat;
   background-position: center;
-  opacity: 0.07;
+  opacity: var(--watermark-opacity);
   pointer-events: none;
   z-index: 0;
 }
@@ -230,8 +230,8 @@
    =========================================== */
 
 .layout-promo {
-  background: #ffffff;
-  border-left: 1px solid #e0e0e0;
+  background: var(--bg-chrome);
+  border-left: 1px solid var(--border);
   padding: 25px;
   text-align: center;
 }
