@@ -59,7 +59,7 @@ export default function Login({ onLogin }) {
         <button>Logga in</button>
       </form>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className="error-text">{error}</p>}
     </div>
   )
 }

@@ -1,11 +1,11 @@
 /* ===== Modal box ===== */
 .edit-car-modal {
-  background: #ffffff;
+  background: var(--surface);
   padding: 25px;
   width: 450px;
   border-radius: 12px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-  color: #222;
+  color: var(--text);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -16,8 +16,8 @@
   margin-top: 0;
   font-size: 22px;
   font-weight: 600;
-  color: #222;
-  border-bottom: 1px solid #e0e0e0;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 12px;
 }
 
@@ -31,7 +31,7 @@
 
 .form-row label {
   font-size: 14px;
-  color: #333;
+  color: var(--text-label);
 }
 
 /* ===== Inputs (same modern style as Add User) ===== */
@@ -40,24 +40,24 @@
   width: 94%;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #dcdcdc; /* ljus & clean */
-  background: #ffffff !important;
-  color: #222;
+  border: 1px solid var(--border-input-soft); /* ljus & clean */
+  background: var(--input-bg) !important;
+  color: var(--text);
   outline: none;
   transition: 0.2s ease;
 }
 
 .form-row input:focus,
 .form-row select:focus {
-  border-color: #3a7afe;
-  box-shadow: 0 0 0 2px rgba(58, 122, 254, 0.15);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
 }
 
 /* File input matches style */
 .form-row input[type='file'] {
   padding: 8px;
-  border: 1px solid #dcdcdc;
-  background: #ffffff;
+  border: 1px solid var(--border-input-soft);
+  background: var(--input-bg);
   border-radius: 8px;
 }
 
@@ -86,23 +86,23 @@
 
 /* Save button */
 .save-btn {
-  background: #3a7afe;
-  color: white;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
 }
 
 .save-btn:hover {
-  background: #2f63d4;
+  background: var(--accent-hover);
 }
 
 /* Cancel button */
 .cancel-btn {
-  background: #ffffff;
-  border: 1px solid #ccc;
-  color: #444;
+  background: var(--surface);
+  border: 1px solid var(--border-btn);
+  color: var(--text-secondary);
 }
 
 .cancel-btn:hover {
-  background: #f2f2f2;
-  border-color: #999;
+  background: var(--surface-hover);
+  border-color: var(--border-btn-hover);
 }

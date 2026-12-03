@@ -9,17 +9,17 @@
 .login-section input {
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #c9c9c9;
-  background: #ffffff;
-  color: #222;
+  border: 1px solid var(--border-input);
+  background: var(--input-bg);
+  color: var(--text);
   outline: none;
   transition: 0.2s;
   font-size: 14px;
 }
 
 .login-section input:focus {
-  border-color: #3a7afe;
-  box-shadow: 0 0 0 2px rgba(58, 122, 254, 0.2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
 }
 
 /* ===== KNAPPAR ===== */
@@ -36,22 +36,22 @@
 
 /* Logga in-knappen */
 .login-section button:first-of-type {
-  background: #3a7afe;
-  color: white;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .login-section button:first-of-type:hover {
-  background: #2f63d4;
+  background: var(--accent-hover);
 }
 
 /* Skapa konto-knappen */
 .login-section button:last-of-type {
-  background: #ffffff;
-  border: 1px solid #ccc;
-  color: #444;
+  background: var(--surface);
+  border: 1px solid var(--border-btn);
+  color: var(--text-secondary);
 }
 
 .login-section button:last-of-type:hover {
-  background: #f2f2f2;
-  border-color: #999;
+  background: var(--surface-hover);
+  border-color: var(--border-btn-hover);
 }

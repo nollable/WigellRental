@@ -1,7 +1,7 @@
 .car-card {
   width: 380px; /* Smalt kort */
-  background: #ffffff;
-  border: 1px solid #e2e2e2;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
   margin: 15px 0;
@@ -19,12 +19,12 @@
   margin-bottom: 10px;
   font-size: 20px;
   font-weight: 600;
-  color: #222;
+  color: var(--text);
 }
 
 .car-card p,
 .car-card li {
-  color: #444;
+  color: var(--text-secondary);
   margin: 4px 0;
   font-size: 14px;
 }
@@ -49,8 +49,8 @@
   margin-left: auto;
   margin-right: 0;
 
-  background: #3a7afe;
-  color: white;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   padding: 10px 16px;
   border-radius: 8px;
@@ -61,5 +61,5 @@
 }
 
 .book-btn:hover {
-  background: #2f63d4;
+  background: var(--accent-hover);
 }

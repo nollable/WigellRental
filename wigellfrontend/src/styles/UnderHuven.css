@@ -29,8 +29,8 @@
 .flow-node {
   flex: 1;
   align-self: stretch;
-  background: #fff;
-  border: 1px solid #e0e0e0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 12px;
   text-align: center;
@@ -38,8 +38,8 @@
 }
 
 .flow-node-pi {
-  border: 2px solid #c51a4a; /* hallon-röd för Raspberry Pi */
-  background: #fff6f8;
+  border: 2px solid var(--pi-border); /* hallon-röd för Raspberry Pi */
+  background: var(--pi-bg);
 }
 
 .flow-icon {
@@ -66,7 +66,7 @@
   flex: 0 0 auto;
   padding: 0 6px;
   font-size: 22px;
-  color: #888;
+  color: var(--text-muted);
 }
 
 .flow-arrow::before {
@@ -85,8 +85,8 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid #c51a4a;
-  background: #fff6f8;
+  border: 2px solid var(--pi-border);
+  background: var(--pi-bg);
   border-radius: 4px;
 }
 

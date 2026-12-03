@@ -7,8 +7,8 @@
   grid-template-rows: 90px auto;
   grid-template-columns: 260px auto 260px;
   height: 100vh;
-  background: #f5f5f5;
-  color: #222;
+  background: var(--bg-app);
+  color: var(--text);
   overflow: visible; /* IMPORTANT FIX */
 }
 
@@ -18,13 +18,14 @@
 
 .layout-header {
   grid-column: 1 / 4;
-  background: #ffffff;
-  border-bottom: 1px solid #e0e0e0;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 15px;
   padding: 15px 0;
+  position: relative; /* för temaknappen */
 }
 
 .layout-header img {
@@ -41,8 +42,8 @@
   padding: 20px 0;
   padding-left: 10px;
   padding-right: 10px;
-  border-right: 1px solid #e0e0e0;
-  background-color: white;
+  border-right: 1px solid var(--border);
+  background-color: var(--bg-chrome);
 }
 
 /* Nav list */
@@ -54,11 +55,55 @@
 
 .layout-nav li {
   margin: 14px 0;
-  transition: transform 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Menyvalen glider in ett i taget */
+  animation: navItemIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+}
+
+.layout-nav li:nth-child(1) { --i: 0; }
+.layout-nav li:nth-child(2) { --i: 1; }
+.layout-nav li:nth-child(3) { --i: 2; }
+.layout-nav li:nth-child(4) { --i: 3; }
+.layout-nav li:nth-child(5) { --i: 4; }
+.layout-nav li:nth-child(6) { --i: 5; }
+.layout-nav li:nth-child(7) { --i: 6; }
+.layout-nav li:nth-child(8) { --i: 7; }
+.layout-nav li:nth-child(9) { --i: 8; }
+
+@keyframes navItemIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
 }
 
 .layout-nav li:hover {
   transform: translateX(6px);
+}
+
+/* Aktiv sida: en accentfärgad stapel som glider mellan menyvalen.
+   Positionen sätts från Navigation.jsx. */
+.nav-container {
+  position: relative;
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent-text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-indicator[data-ready] {
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
 }
 
 /* Links */
@@ -67,7 +112,7 @@
   display: inline-block;
   padding: 3px 0;
   text-decoration: none;
-  color: #313131;
+  color: var(--nav-text);
   font-weight: 500;
   transition: color 0.25s ease;
 }
@@ -80,12 +125,16 @@
   bottom: -3px;
   height: 2px;
   width: 0;
-  background: #000;
-  transition: width 0.25s ease;
+  background: var(--accent-text);
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .layout-nav a:hover {
-  color: #000;
+  color: var(--text-strong);
+}
+
+.layout-nav a.active {
+  color: var(--accent-text);
 }
 
 .layout-nav a:hover::after {
@@ -97,7 +146,7 @@
    =========================================== */
 
 .layout-content {
-  background: #fafafa;
+  background: var(--bg-content);
   padding: 30px;
   overflow-y: auto;
   position: relative;
@@ -115,7 +164,7 @@
   background-size: 40%;
   background-repeat: no-repeat;
   background-position: center;
-  opacity: 0.07;
+  opacity: var(--watermark-opacity);
   pointer-events: none;
   z-index: 0;
 }
@@ -174,23 +223,6 @@
   }
 }
 
-/* Navigation fade */
-.nav-fade {
-  animation: navFade 0.5s ease;
-  animation-fill-mode: backwards;
-}
-
-@keyframes navFade {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 /* Header fade */
 .header-fade {
   animation: headerFade 0.5s ease;
@@ -230,8 +262,8 @@
    =========================================== */
 
 .layout-promo {
-  background: #ffffff;
-  border-left: 1px solid #e0e0e0;
+  background: var(--bg-chrome);
+  border-left: 1px solid var(--border);
   padding: 25px;
   text-align: center;
 }

@@ -104,7 +104,7 @@ export default function Bookings() {
       <div className="bookings-page">
         <h1>Mina bokningar</h1>
 
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p className="error-text">{error}</p>}
         {!error && bookings.length === 0 && <p>Du har inga bokningar.</p>}
 
         <div className="sort-buttons">
