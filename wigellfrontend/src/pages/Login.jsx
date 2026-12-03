@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { SESSION_EXPIRED_PARAM } from '../utils/sessionGuard'
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('')
@@ -7,6 +8,8 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState(null)
 
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const sessionExpired = searchParams.has(SESSION_EXPIRED_PARAM)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -42,6 +45,9 @@ export default function Login({ onLogin }) {
   return (
     <div>
       <h2>Logga in</h2>
+      {sessionExpired && (
+        <p>Din inloggning gäller inte längre. Logga in igen.</p>
+      )}
       <form onSubmit={handleSubmit}>
         <div>
           <label>Användarnamn:</label>
