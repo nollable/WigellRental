@@ -27,12 +27,17 @@ export default function MainLayout({ children }) {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? '✕' : '☰'}
+          {/* Tre streck som morfar till ett kryss */}
+          <span className="menu-toggle-bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
         </button>
       </header>
 
       <aside
-        className={`layout-nav nav-fade${menuOpen ? ' open' : ''}`}
+        className={`layout-nav${menuOpen ? ' open' : ''}`}
         onClick={handleNavClick}
       >
         <Navigation />

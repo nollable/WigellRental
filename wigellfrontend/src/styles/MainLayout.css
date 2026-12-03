@@ -25,6 +25,7 @@
   align-items: center;
   gap: 15px;
   padding: 15px 0;
+  position: relative; /* för temaknappen */
 }
 
 .layout-header img {
@@ -54,11 +55,55 @@
 
 .layout-nav li {
   margin: 14px 0;
-  transition: transform 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Menyvalen glider in ett i taget */
+  animation: navItemIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+}
+
+.layout-nav li:nth-child(1) { --i: 0; }
+.layout-nav li:nth-child(2) { --i: 1; }
+.layout-nav li:nth-child(3) { --i: 2; }
+.layout-nav li:nth-child(4) { --i: 3; }
+.layout-nav li:nth-child(5) { --i: 4; }
+.layout-nav li:nth-child(6) { --i: 5; }
+.layout-nav li:nth-child(7) { --i: 6; }
+.layout-nav li:nth-child(8) { --i: 7; }
+.layout-nav li:nth-child(9) { --i: 8; }
+
+@keyframes navItemIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
 }
 
 .layout-nav li:hover {
   transform: translateX(6px);
+}
+
+/* Aktiv sida: en accentfärgad stapel som glider mellan menyvalen.
+   Positionen sätts från Navigation.jsx. */
+.nav-container {
+  position: relative;
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent-text);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-indicator[data-ready] {
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
 }
 
 /* Links */
@@ -81,11 +126,15 @@
   height: 2px;
   width: 0;
   background: var(--accent-text);
-  transition: width 0.25s ease;
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .layout-nav a:hover {
   color: var(--text-strong);
+}
+
+.layout-nav a.active {
+  color: var(--accent-text);
 }
 
 .layout-nav a:hover::after {
@@ -171,23 +220,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-/* Navigation fade */
-.nav-fade {
-  animation: navFade 0.5s ease;
-  animation-fill-mode: backwards;
-}
-
-@keyframes navFade {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
 

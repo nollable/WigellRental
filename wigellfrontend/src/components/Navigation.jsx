@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useLayoutEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import LoginSection from './LoginSection'
 
 export default function Navigation() {
@@ -10,31 +11,65 @@ export default function Navigation() {
   const isLoggedIn = !!auth
   const isAdmin = user?.isAdmin === true
 
+  const { pathname } = useLocation()
+  const navRef = useRef(null)
+  const indicatorRef = useRef(null)
+
+  // Flytta indikatorn till den aktiva länken. offsetTop påverkas inte av
+  // transform, så hover- och inslide-animationerna stör inte mätningen.
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const indicator = indicatorRef.current
+
+    const place = () => {
+      const active = nav.querySelector('a.active')
+      if (!active) {
+        indicator.style.opacity = '0'
+        return
+      }
+      indicator.style.opacity = '1'
+      indicator.style.height = `${active.offsetHeight}px`
+      indicator.style.transform = `translateY(${active.offsetTop}px)`
+
+      // Första placeringen ska inte glida in från toppen
+      if (!indicator.dataset.ready) {
+        requestAnimationFrame(() => (indicator.dataset.ready = 'true'))
+      }
+    }
+
+    place()
+    // Mät om när listan ändrar storlek (typsnitt laddas, skärmen roteras m.m.)
+    const observer = new ResizeObserver(place)
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [pathname, isLoggedIn, isAdmin])
+
   return (
-    <nav className="nav-container">
+    <nav className="nav-container" ref={navRef}>
+      <span className="nav-indicator" ref={indicatorRef} aria-hidden="true" />
       <ul>
         <li>
-          <Link to="/">Hem</Link>
+          <NavLink to="/" end>Hem</NavLink>
         </li>
 
         <li>
-          <Link to="/cars">Våra bilar</Link>
+          <NavLink to="/cars">Våra bilar</NavLink>
         </li>
 
         <li>
-          <Link to="/under-huven">Under huven</Link>
+          <NavLink to="/under-huven">Under huven</NavLink>
         </li>
 
         {isLoggedIn && (
           <>
             <li>
-              <Link to="/bookings">Bokningar</Link>
+              <NavLink to="/bookings">Bokningar</NavLink>
             </li>
             <li>
-              <Link to="/bookcar">Boka en bil</Link>
+              <NavLink to="/bookcar">Boka en bil</NavLink>
             </li>
             <li>
-              <Link to="/userprofile">Min Profil</Link>
+              <NavLink to="/userprofile">Min Profil</NavLink>
             </li>
           </>
         )}
@@ -42,13 +77,13 @@ export default function Navigation() {
         {isAdmin && (
           <>
             <li>
-              <Link to="/admin/users">Admin – Användare</Link>
+              <NavLink to="/admin/users">Admin – Användare</NavLink>
             </li>
             <li>
-              <Link to="/admin/cars">Admin – Bilar</Link>
+              <NavLink to="/admin/cars">Admin – Bilar</NavLink>
             </li>
             <li>
-              <Link to="/admin/bookings">Admin – Bokningar</Link>
+              <NavLink to="/admin/bookings">Admin – Bokningar</NavLink>
             </li>
           </>
         )}
