@@ -2,6 +2,22 @@ import { useState, useEffect } from 'react'
 import EditUserModal from '../../components/EditUserModal'
 import '../../styles/Profile.css'
 
+// Hämtar profilen från backenden och sparar den i localStorage.
+// Det sparade objektet kommer från inloggningen och har isAdmin, som
+// /users/{id} inte skickar. Därför slås de ihop i stället för att skrivas över,
+// annars försvinner adminmenyn när en admin öppnar sin profil.
+async function fetchProfile(id, auth) {
+  const res = await fetch(`/api/v1/users/${id}`, {
+    headers: { Authorization: 'Basic ' + auth },
+  })
+  if (!res.ok) return null
+
+  const data = await res.json()
+  const stored = JSON.parse(localStorage.getItem('user')) ?? {}
+  localStorage.setItem('user', JSON.stringify({ ...stored, ...data }))
+  return data
+}
+
 export default function UserProfile() {
   const auth = localStorage.getItem('auth')
   const storedUser = JSON.parse(localStorage.getItem('user')) // innehåller id
@@ -9,24 +25,9 @@ export default function UserProfile() {
   const [isEditing, setIsEditing] = useState(false)
 
   useEffect(() => {
-    async function fetchUser() {
-      const res = await fetch(
-        `/api/v1/users/${storedUser.id}`,
-        {
-          headers: { Authorization: 'Basic ' + auth },
-        }
-      )
-
-      if (res.ok) {
-        const data = await res.json()
-        setCurrentUser(data)
-
-        // Uppdatera localStorage så profilen alltid är aktuell
-        localStorage.setItem('user', JSON.stringify(data))
-      }
-    }
-
-    fetchUser()
+    fetchProfile(storedUser.id, auth).then(data => {
+      if (data) setCurrentUser(data)
+    })
   }, [auth, storedUser.id])
 
   if (!currentUser) {
@@ -95,10 +96,10 @@ export default function UserProfile() {
           <EditUserModal
             user={currentUser}
             onClose={() => setIsEditing(false)}
-            onUpdated={() => {
-              // Läs om usern efter ändring
-              const updated = JSON.parse(localStorage.getItem('user'))
-              setCurrentUser(updated)
+            onUpdated={async () => {
+              // Hämta profilen på nytt från backenden efter ändringen
+              const updated = await fetchProfile(currentUser.id, auth)
+              if (updated) setCurrentUser(updated)
             }}
             isAdmin={false}
           />
