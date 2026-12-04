@@ -230,7 +230,7 @@ export default function Home() {
           <span className="keycard-hole" aria-hidden="true" />
           <p className="keycard-title">Provkör sajten</p>
           <p className="keycard-text">
-            Inget konto? Låna vårt. Logga in via menyn med:
+            Inget konto? Låna vårt. Logga in uppe till höger med:
           </p>
           <CopyValue label="Användarnamn" value={DEMO_USER} />
           <CopyValue label="Lösenord" value={DEMO_PASSWORD} />

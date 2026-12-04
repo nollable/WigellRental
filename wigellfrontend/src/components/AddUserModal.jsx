@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { getErrorMessage } from '../utils/apiError'
-import '../styles/AddUserModal.css'
+import Modal, { Field } from './Modal'
 
 export default function AddUserModal({ onClose, onAdded }) {
   const [form, setForm] = useState({
@@ -51,56 +51,54 @@ export default function AddUserModal({ onClose, onAdded }) {
   }
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content modal-fade">
-        <div className="modal">
-          <h2>Lägg till användare</h2>
-
-          <form onSubmit={handleSubmit}>
-            <label>Namn</label>
-            <input
-              name="firstName"
-              value={form.firstName}
-              onChange={handleChange}
-            />
-
-            <label>Efternamn</label>
-            <input
-              name="lastName"
-              value={form.lastName}
-              onChange={handleChange}
-            />
-
-            <label>Användarnamn</label>
-            <input
-              name="username"
-              value={form.username}
-              onChange={handleChange}
-            />
-
-            <label>Telefon</label>
-            <input name="phone" value={form.phone} onChange={handleChange} />
-
-            <label>Email</label>
-            <input name="email" value={form.email} onChange={handleChange} />
-
-            <label>Lösenord</label>
-            <input
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-            />
-
-            <div className="modal-actions">
-              <button type="submit">Lägg till</button>
-              <button type="button" onClick={onClose}>
-                Avbryt
-              </button>
-            </div>
-          </form>
-        </div>
+    <Modal
+      title="Lägg till användare"
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      submitLabel="Lägg till"
+    >
+      <div className="field-row">
+        <Field
+          label="Förnamn"
+          name="firstName"
+          value={form.firstName}
+          onChange={handleChange}
+        />
+        <Field
+          label="Efternamn"
+          name="lastName"
+          value={form.lastName}
+          onChange={handleChange}
+        />
       </div>
-    </div>
+      <Field
+        label="Användarnamn"
+        name="username"
+        value={form.username}
+        onChange={handleChange}
+      />
+      <div className="field-row">
+        <Field
+          label="Telefon"
+          name="phone"
+          value={form.phone}
+          onChange={handleChange}
+        />
+        <Field
+          label="E-post"
+          name="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+        />
+      </div>
+      <Field
+        label="Lösenord"
+        name="password"
+        type="password"
+        value={form.password}
+        onChange={handleChange}
+      />
+    </Modal>
   )
 }

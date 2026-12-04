@@ -85,15 +85,22 @@ export default function AdminCars() {
 
   return (
     <div className="page-fade">
-      <div style={{ padding: '20px' }}>
-        <h1>Admin – Bilar</h1>
-
-        <button className="edit-btn" onClick={() => setIsAdding(true)}>
-          Lägg till bil
-        </button>
+      <div>
+        <header className="page-header">
+          <div>
+            <p className="eyebrow">Admin</p>
+            <h1>Bilar</h1>
+            <p className="page-subtitle">
+              {loading ? 'Hämtar flottan …' : `${cars.length} bilar i flottan.`}
+            </p>
+          </div>
+          <button className="btn btn-primary" onClick={() => setIsAdding(true)}>
+            Lägg till bil
+          </button>
+        </header>
 
         {loading ? (
-          <p>Loading...</p>
+          <span className="skeleton" style={{ height: 280 }} />
         ) : (
           <CarsTable
             cars={sortedCars}

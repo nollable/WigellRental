@@ -4,7 +4,10 @@
    ljust och mörkt tema fungerar utan särfall.
    =========================================== */
 
+/* Layouten styrs av innehållsytans bredd (container queries),
+   inte fönstrets, eftersom sidomenyn och reklamkolumnen tar plats */
 .home {
+  container: home / inline-size;
   max-width: 960px;
   margin: 0 auto;
   padding: 32px 20px 64px;
@@ -137,7 +140,7 @@
   height: 10px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: var(--bg-content);
+  background: var(--canvas);
   border: 1px solid var(--info-border);
 }
 
@@ -156,9 +159,10 @@
 
 .keycard-row {
   display: flex;
+  flex-wrap: wrap; /* knappen hamnar under etiketten om det blir trångt */
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   padding: 8px 0;
   border-top: 1px dashed var(--info-border);
 }
@@ -464,7 +468,7 @@
   border: 3px solid currentColor;
   border-radius: 10px;
   box-shadow:
-    inset 0 0 0 3px var(--bg-content),
+    inset 0 0 0 3px var(--canvas),
     inset 0 0 0 5px currentColor;
   text-transform: uppercase;
   transform: rotate(-6deg);
@@ -503,7 +507,7 @@
 
 /* ---------- Responsivt ---------- */
 
-@media (max-width: 820px) {
+@container home (max-width: 820px) {
   .home-hero {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -518,7 +522,13 @@
   }
 }
 
-@media (max-width: 520px) {
+@container home (max-width: 520px) {
+  /* Etikett och knapp staplas, så att båda raderna ser likadana ut */
+  .keycard-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .timeline {
     padding-left: 48px;
   }

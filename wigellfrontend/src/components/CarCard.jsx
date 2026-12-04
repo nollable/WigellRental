@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import { getErrorMessage } from '../utils/apiError'
-import '../styles/CarCard.css'
+import { formatPrice, pluralDays } from '../utils/format'
+import CarTile from './CarTile'
 
 export default function CarCard({
   car,
@@ -44,30 +45,16 @@ export default function CarCard({
   }
 
   return (
-    <div className="card car-card">
-      <h2>{car.name}</h2>
-      <p>Typ: {car.type}</p>
-      <p>Modell: {car.model}</p>
-      <p>Pris per dag: {car.price} kr</p>
-      <p>
-        Totalt pris: <b>{totalPrice} kr</b> ({totalDays} dagar)
-      </p>
-
-      {car.image && (
-        <img
-          src={`data:image/jpeg;base64,${car.image}`}
-          alt={car.name}
-          style={{
-            width: '250px',
-            borderRadius: '10px',
-            marginBottom: '10px',
-          }}
-        />
-      )}
-
-      <button onClick={handleBook} className="book-btn">
+    <CarTile car={car}>
+      <div className="price">
+        <span className="price-value">{formatPrice(totalPrice)} kr</span>
+        <span className="price-unit">
+          {formatPrice(car.price)} kr × {pluralDays(totalDays)}
+        </span>
+      </div>
+      <button onClick={handleBook} className="btn btn-primary btn-sm">
         Boka
       </button>
-    </div>
+    </CarTile>
   )
 }

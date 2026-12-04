@@ -1,19 +1,27 @@
 /* ===========================================
-   GLOBAL LAYOUT GRID
+   GLOBAL LAYOUT
+   Ramen (header, sidomeny, annonser) ligger på --frame.
+   Sidorna ritas på en upphöjd "duk" (--canvas) i mitten.
+   Mindre skärmar hanteras i Responsive.css.
    =========================================== */
 
 .layout-container {
   /* Sidomenyns bredd. --nav-w krymper till en smal list när menyn fälls in. */
-  --nav-w-open: 260px;
+  --nav-w-open: 248px;
   --nav-w: var(--nav-w-open);
+  --header-h: 64px;
+  --gap: 12px;
+
   display: grid;
-  grid-template-rows: 90px auto;
-  grid-template-columns: var(--nav-w) auto 260px;
-  transition: grid-template-columns 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  grid-template-rows: var(--header-h) minmax(0, 1fr);
+  grid-template-columns: var(--nav-w) minmax(0, 1fr) 272px;
+  column-gap: var(--gap);
+  padding: 0 var(--gap) var(--gap) 0;
+  box-sizing: border-box;
   height: 100vh;
-  background: var(--bg-app);
+  transition: grid-template-columns 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--frame);
   color: var(--text);
-  overflow: visible; /* IMPORTANT FIX */
 }
 
 /* ===========================================
@@ -21,113 +29,102 @@
    =========================================== */
 
 .layout-header {
-  grid-column: 1 / 4;
-  background: var(--bg-chrome);
-  border-bottom: 1px solid var(--border);
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 15px;
-  padding: 15px 0;
-  position: relative; /* för temaknappen */
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 0 18px;
+  z-index: 50;
 }
 
-.layout-header img {
-  height: 65px;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-strong);
+  text-decoration: none;
+  /* Den globala länk-animationen behövs inte här */
+  animation: none;
+}
+
+.brand:hover {
+  color: var(--text-strong);
+}
+
+.brand img {
+  height: 34px;
   width: auto;
   object-fit: contain;
 }
 
-/* Loggan är svart på vit bakgrund. I mörkt tema inverteras den och
-   blandas med "screen", så att den vita rutan försvinner. Samma sak
-   för vattenstämpeln i innehållet. */
-[data-theme='dark'] .layout-header img,
-[data-theme='dark'] .layout-content::before {
+.brand-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Loggan är svart på vit bakgrund. "multiply" gör den vita rutan osynlig
+   mot den grå ramen i ljust tema. I mörkt tema inverteras loggan och
+   blandas med "screen" i stället. */
+.brand img {
+  mix-blend-mode: multiply;
+}
+
+[data-theme='dark'] .brand img {
   filter: invert(1);
   mix-blend-mode: screen;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ===========================================
-   NAVIGATION (LEFT SIDEBAR)
+   SIDOMENY
    =========================================== */
 
 .layout-nav {
-  padding: 20px 0;
-  padding-left: 10px;
-  padding-right: 10px;
-  border-right: 1px solid var(--border);
-  background-color: var(--bg-chrome);
+  padding: 4px 10px 0;
+  min-height: 0;
 }
 
-/* ===== Fäll in/ut sidomenyn (dator & padda) ===== */
-.nav-collapse-btn {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  margin: -8px 0 4px auto; /* uppe till höger i menyn */
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
+.nav-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.nav-container {
+  position: relative;
+}
+
+.nav-group + .nav-group {
+  margin-top: 20px;
+}
+
+.nav-group-title {
+  margin: 0 0 6px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-muted);
+  transition: opacity 0.2s ease;
 }
 
-.nav-collapse-btn:hover {
-  background: var(--surface-hover);
-  border-color: var(--border);
-  color: var(--text-strong);
-}
-
-.nav-collapse-btn:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
-}
-
-.nav-collapse-btn svg {
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@media (min-width: 641px) {
-  .layout-container.nav-collapsed {
-    --nav-w: 56px;
-  }
-
-  .layout-nav {
-    overflow-x: clip; /* innehållet klipps medan listen krymper */
-  }
-
-  /* Fast bredd så att texten inte radbryts om under animationen */
-  .layout-nav > .nav-container {
-    width: calc(var(--nav-w-open) - 20px);
-    transition:
-      opacity 0.25s ease 0.12s,
-      visibility 0s linear 0s;
-  }
-
-  .nav-collapsed .layout-nav > .nav-container {
-    opacity: 0;
-    visibility: hidden; /* går inte att tabba till när menyn är infälld */
-    transition:
-      opacity 0.15s ease,
-      visibility 0s linear 0.15s;
-  }
-
-  .nav-collapsed .nav-collapse-btn svg {
-    transform: rotate(180deg);
-  }
-}
-
-/* Nav list */
 .layout-nav ul {
   list-style: none;
-  padding-left: 20px;
   margin: 0;
+  padding: 0;
 }
 
 .layout-nav li {
-  margin: 14px 0;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  margin: 2px 0;
   /* Menyvalen glider in ett i taget */
   animation: navItemIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--i, 0) * 45ms + 80ms);
@@ -137,11 +134,6 @@
 .layout-nav li:nth-child(2) { --i: 1; }
 .layout-nav li:nth-child(3) { --i: 2; }
 .layout-nav li:nth-child(4) { --i: 3; }
-.layout-nav li:nth-child(5) { --i: 4; }
-.layout-nav li:nth-child(6) { --i: 5; }
-.layout-nav li:nth-child(7) { --i: 6; }
-.layout-nav li:nth-child(8) { --i: 7; }
-.layout-nav li:nth-child(9) { --i: 8; }
 
 @keyframes navItemIn {
   from {
@@ -150,23 +142,65 @@
   }
 }
 
-.layout-nav li:hover {
-  transform: translateX(6px);
-}
-
-/* Aktiv sida: en accentfärgad stapel som glider mellan menyvalen.
-   Positionen sätts från Navigation.jsx. */
-.nav-container {
+/* Menyval och fäll in-knappen delar utseende */
+.nav-link,
+.nav-collapse-btn {
   position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--nav-text);
+  animation: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.nav-link:hover,
+.nav-collapse-btn:hover {
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.nav-link.active,
+.nav-link.active:hover {
+  color: var(--accent-text);
+  background: transparent; /* markeringen bakom ritar bakgrunden */
+}
+
+.nav-link:focus-visible,
+.nav-collapse-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+.nav-icon {
+  flex-shrink: 0;
+}
+
+.nav-label {
+  transition: opacity 0.2s ease;
+}
+
+/* Aktiv sida: en mjuk platta som glider mellan menyvalen.
+   Positionen sätts från Navigation.jsx. */
 .nav-indicator {
   position: absolute;
   top: 0;
-  left: 6px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--accent-text);
+  left: 0;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--nav-active-bg);
   opacity: 0;
   pointer-events: none;
 }
@@ -175,79 +209,83 @@
   transition:
     transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.25s ease;
 }
 
-/* Links */
-.layout-nav a {
-  position: relative;
-  display: inline-block;
-  padding: 3px 0;
-  text-decoration: none;
-  color: var(--nav-text);
-  font-weight: 500;
-  transition: color 0.25s ease;
+/* ===== Fäll in/ut sidomenyn (dator & padda) ===== */
+.nav-collapse-btn {
+  margin: auto 0 10px; /* längst ner i menyn */
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
 }
 
-/* Underline animation */
-.layout-nav a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  height: 2px;
-  width: 0;
-  background: var(--accent-text);
-  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+.nav-collapse-icon {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.layout-nav a:hover {
-  color: var(--text-strong);
-}
+@media (min-width: 641px) {
+  /* 64px: ikonen (20px) hamnar mitt i listen med 10 + 12px utfyllnad */
+  .layout-container.nav-collapsed {
+    --nav-w: 64px;
+  }
 
-.layout-nav a.active {
-  color: var(--accent-text);
-}
+  .layout-nav {
+    overflow-x: clip; /* innehållet klipps medan listen krymper */
+  }
 
-.layout-nav a:hover::after {
-  width: 100%;
+  /* Fast bredd så att texten inte radbryts om under animationen */
+  .nav-inner {
+    width: calc(var(--nav-w-open) - 20px);
+  }
+
+  .nav-collapsed .nav-link,
+  .nav-collapsed .nav-collapse-btn,
+  .nav-collapsed .nav-indicator {
+    width: 44px;
+    overflow: hidden;
+  }
+
+  .nav-collapsed .nav-label,
+  .nav-collapsed .nav-group-title {
+    opacity: 0;
+  }
+
+  .nav-collapsed .nav-collapse-icon {
+    transform: rotate(180deg);
+  }
 }
 
 /* ===========================================
-   CONTENT AREA (MIDDLE)
+   INNEHÅLL (DUKEN)
    =========================================== */
 
 .layout-content {
-  background: var(--bg-content);
-  padding: 30px;
+  position: relative;
+  min-width: 0;
+  padding: 32px 36px;
   overflow-y: auto;
-  position: relative;
-}
-
-/* Watermark */
-.layout-content::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: url('/KoncernLogga.png');
-  background-size: 40%;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: var(--watermark-opacity);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.layout-content > * {
-  position: relative;
-  z-index: 1;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
 /* ===========================================
-   ANIMATIONS
+   ANNONSER (HÖGER)
+   =========================================== */
+
+.layout-promo {
+  min-height: 0;
+  overflow-y: auto;
+  text-align: center;
+}
+
+/* ===========================================
+   ANIMATIONER
    =========================================== */
 
 /* Page content animation */
@@ -327,15 +365,4 @@
     opacity: 1;
     transform: translateX(0);
   }
-}
-
-/* ===========================================
-   RIGHT SIDEBAR (PROMOS)
-   =========================================== */
-
-.layout-promo {
-  background: var(--bg-chrome);
-  border-left: 1px solid var(--border);
-  padding: 25px;
-  text-align: center;
 }

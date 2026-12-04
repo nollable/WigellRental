@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../utils/apiError'
-import '../styles/Register.css'
+import { Field } from '../components/Modal'
+import { UserIcon } from '../components/Icons'
+import '../styles/Auth.css'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -39,75 +41,85 @@ export default function Register() {
   }
 
   return (
-    <div className="page-fade">
-      <div className="register-wrapper">
-        <div className="card register-box">
-          <h2>Skapa konto</h2>
+    <div className="page-fade auth-page">
+      <div className="auth-card auth-card-wide">
+        <div className="auth-head">
+          <span className="auth-mark" aria-hidden="true">
+            <UserIcon size={26} />
+          </span>
+          <h1>Skapa konto</h1>
+          <p>Tar en minut. Ungefär lika lång tid som att hitta bilnycklarna.</p>
+        </div>
 
-          <form onSubmit={handleSubmit}>
-            <label>Förnamn</label>
-            <input
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="field-row">
+            <Field
+              label="Förnamn"
               name="firstName"
               value={form.firstName}
               onChange={handleChange}
+              autoComplete="given-name"
               required
             />
-
-            <label>Efternamn</label>
-            <input
+            <Field
+              label="Efternamn"
               name="lastName"
               value={form.lastName}
               onChange={handleChange}
+              autoComplete="family-name"
               required
             />
+          </div>
 
-            <label>Användarnamn</label>
-            <input
-              name="username"
-              value={form.username}
-              onChange={handleChange}
-              required
-            />
+          <Field
+            label="Användarnamn"
+            name="username"
+            value={form.username}
+            onChange={handleChange}
+            autoComplete="username"
+            required
+          />
 
-            <label>Email</label>
-            <input
+          <div className="field-row">
+            <Field
+              label="E-post"
               name="email"
               type="email"
               value={form.email}
               onChange={handleChange}
+              autoComplete="email"
               required
             />
-
-            <label>Telefon</label>
-            <input
+            <Field
+              label="Telefon"
               name="phone"
+              type="tel"
               value={form.phone}
               onChange={handleChange}
+              autoComplete="tel"
               required
             />
+          </div>
 
-            <label>Lösenord</label>
-            <input
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              minLength={8}
-              required
-            />
+          <Field
+            label="Lösenord (minst 8 tecken)"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={handleChange}
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
 
-            <button type="submit" className="register-btn">
-              Skapa konto
-            </button>
-            <button
-              type="button"
-              className="register-cancel-btn"
-              onClick={() => navigate('/')}
-            >
-              Avbryt
-            </button>
-          </form>
-        </div>
+          <button type="submit" className="btn btn-primary btn-block">
+            Skapa konto
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Har du redan ett konto? <Link to="/login">Logga in</Link>
+        </p>
       </div>
     </div>
   )

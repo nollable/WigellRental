@@ -1,6 +1,20 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { differenceInCalendarDays, format, parseISO } from 'date-fns'
+import { sv } from 'date-fns/locale'
 import { getErrorMessage } from '../utils/apiError'
+import { activeOfTotal, pluralDays } from '../utils/format'
+import { CarIcon, ClipboardIcon } from '../components/Icons'
 import '../styles/Bookings.css'
+
+const SORT_OPTIONS = [
+  { key: 'none', label: 'Alla' },
+  { key: 'active', label: 'Aktiva först' },
+  { key: 'inactive', label: 'Avslutade först' },
+]
+
+// "2026-12-08" → "8 dec. 2026"
+const formatDate = iso => format(parseISO(iso), 'd MMM yyyy', { locale: sv })
 
 export default function Bookings() {
   const [bookings, setBookings] = useState([])
@@ -83,8 +97,6 @@ export default function Bookings() {
     }
   }, [bookings, cars, auth])
 
-  if (loading) return <p>Laddar dina bokningar...</p>
-
   function getSortedBookings() {
     const sorted = [...bookings]
 
@@ -99,73 +111,112 @@ export default function Bookings() {
     return sorted
   }
 
+  const activeCount = bookings.filter(b => b.active).length
+
   return (
     <div className="page-fade">
-      <div className="bookings-page">
-        <h1>Mina bokningar</h1>
-
-        {error && <p className="error-text">{error}</p>}
-        {!error && bookings.length === 0 && <p>Du har inga bokningar.</p>}
-
-        <div className="sort-buttons">
-          <button onClick={() => setSortOrder('active')}>Aktiva först</button>
-          <button onClick={() => setSortOrder('inactive')}>
-            Inaktiva först
-          </button>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Mitt konto</p>
+          <h1>Mina bokningar</h1>
+          <p className="page-subtitle">
+            {loading
+              ? 'Letar fram dina bokningar …'
+              : activeOfTotal(activeCount, bookings.length)}
+          </p>
         </div>
 
-        <div className="bookings-list">
+        {bookings.length > 1 && (
+          <div className="segmented" role="group" aria-label="Sortera bokningar">
+            {SORT_OPTIONS.map(option => (
+              <button
+                key={option.key}
+                type="button"
+                aria-pressed={sortOrder === option.key}
+                onClick={() => setSortOrder(option.key)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {error && <p className="notice notice-error">{error}</p>}
+
+      {loading ? (
+        <div className="bookings-list" aria-hidden="true">
+          {Array.from({ length: 3 }, (_, i) => (
+            <span key={i} className="skeleton" style={{ height: 112 }} />
+          ))}
+        </div>
+      ) : !error && bookings.length === 0 ? (
+        <div className="empty-state">
+          <span className="empty-state-icon">
+            <ClipboardIcon size={26} />
+          </span>
+          <h2>Inga bokningar än</h2>
+          <p>Bilarna står och väntar. Vissa har till och med tvättats.</p>
+          <Link to="/bookcar" className="btn btn-primary">
+            Boka en bil
+          </Link>
+        </div>
+      ) : (
+        <ul className="bookings-list">
           {getSortedBookings().map(booking => {
             const car = cars[booking.carId]
+            const days = differenceInCalendarDays(
+              parseISO(booking.toDate),
+              parseISO(booking.fromDate),
+            )
 
             return (
-              <div className="card booking-card">
-                <h3>Bokning #{booking.id}</h3>
+              <li key={booking.id} className="booking-card">
+                <div className="booking-thumb">
+                  {car?.image ? (
+                    <img
+                      src={`data:image/jpeg;base64,${car.image}`}
+                      alt={car.name}
+                    />
+                  ) : (
+                    <CarIcon size={32} />
+                  )}
+                </div>
 
-                {/* Bil-info */}
-                {car ? (
-                  <>
-                    <p>
-                      <b>Bil:</b> {car.name} ({car.model})
-                    </p>
-
-                    {car.image && (
-                      <img
-                        src={`data:image/jpeg;base64,${car.image}`}
-                        alt={car.name}
-                      />
+                <div className="booking-info">
+                  <p className="booking-id">Bokning #{booking.id}</p>
+                  <h2 className="booking-car">
+                    {car ? (
+                      <>
+                        {car.name} <span>{car.model}</span>
+                      </>
+                    ) : (
+                      <span className="skeleton" style={{ width: 140, height: 22 }} />
                     )}
-                  </>
-                ) : (
-                  <p>Laddar bilinformation...</p>
-                )}
+                  </h2>
+                  <p className="booking-dates">
+                    {formatDate(booking.fromDate)}
+                    <span aria-hidden="true"> → </span>
+                    <span className="visually-hidden"> till </span>
+                    {formatDate(booking.toDate)}
+                    <span className="booking-days">{pluralDays(days)}</span>
+                  </p>
+                </div>
 
-                {/* Datum */}
-                <p>
-                  <b>Från:</b> {booking.fromDate}
-                </p>
-                <p>
-                  <b>Till:</b> {booking.toDate}
-                </p>
-
-                {/* Status */}
-                <p>
-                  <b>Status:</b>{' '}
-                  <span
-                    className={
-                      booking.active
-                        ? 'status-tag status-active'
-                        : 'status-tag status-ended'
-                    }
-                  >
-                    {booking.active ? 'Aktiv' : 'Avslutad'}
-                  </span>
-                </p>
-              </div>
+                <span
+                  className={
+                    booking.active
+                      ? 'badge badge-success badge-dot'
+                      : 'badge'
+                  }
+                >
+                  {booking.active ? 'Aktiv' : 'Avslutad'}
+                </span>
+              </li>
             )
           })}
-        </div>
-      </div>
+        </ul>
+      )}
     </div>
   )
 }

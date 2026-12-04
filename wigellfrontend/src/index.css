@@ -60,7 +60,15 @@
   --promo-code-bg: #fff8ec;
   --pi-border: #c51a4a;
   --pi-bg: #fff6f8;
-  --watermark-opacity: 0.07;
+
+  /* Layout: ramen runt appen och "duken" där sidorna ritas */
+  --frame: #eef0f4;
+  --canvas: #fafbfc;
+  --nav-active-bg: rgba(58, 122, 254, 0.1);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 20px 48px rgba(16, 24, 40, 0.18);
+  --skeleton: #e9ebef;
 }
 
 [data-theme='dark'] {
@@ -114,7 +122,14 @@
   --promo-code-bg: rgba(240, 160, 40, 0.08);
   --pi-border: #e0457a;
   --pi-bg: rgba(197, 26, 74, 0.12);
-  --watermark-opacity: 0.06;
+
+  --frame: #1b1a19;
+  --canvas: #242322;
+  --nav-active-bg: rgba(217, 119, 87, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --skeleton: #33322f;
 }
 
 [data-theme='dark'] ::selection {
@@ -161,13 +176,7 @@ body {
   border-radius: 12px;
   border: 1px solid var(--border);
   padding: 20px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-  transition: 0.2s ease;
-}
-
-.card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-sm);
 }
 
 /* body, html, * {

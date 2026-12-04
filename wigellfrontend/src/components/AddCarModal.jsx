@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import '../styles/AddCarModal.css'
+import Modal, { Field } from './Modal'
 
 export default function AddCarModal({ onClose, onAdded }) {
   const [form, setForm] = useState({
@@ -58,85 +58,65 @@ export default function AddCarModal({ onClose, onAdded }) {
   }
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content modal-fade">
-        <div className="addcar-modal">
-          <h2>Lägg till bil</h2>
-
-          <form onSubmit={handleSubmit}>
-            <div className="form-row">
-              <label>Namn</label>
-              <input name="name" value={form.name} onChange={handleChange} />
-            </div>
-
-            <div className="form-row">
-              <label>Modell</label>
-              <input name="model" value={form.model} onChange={handleChange} />
-            </div>
-
-            <div className="form-row">
-              <label>Egenskap 1</label>
-              <input
-                name="feature1"
-                value={form.feature1}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="form-row">
-              <label>Egenskap 2</label>
-              <input
-                name="feature2"
-                value={form.feature2}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="form-row">
-              <label>Egenskap 3</label>
-              <input
-                name="feature3"
-                value={form.feature3}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="form-row">
-              <label>Typ</label>
-              <input name="type" value={form.type} onChange={handleChange} />
-            </div>
-
-            <div className="form-row">
-              <label>Pris</label>
-              <input
-                name="price"
-                type="number"
-                value={form.price}
-                onChange={handleChange}
-              />
-            </div>
-
-            <div className="form-row">
-              <label>Bild (valfritt)</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={e => setFile(e.target.files[0])}
-              />
-            </div>
-
-            <div className="modal-actions">
-              <button type="submit" className="save-btn">
-                Lägg till
-              </button>
-
-              <button type="button" onClick={onClose} className="cancel-btn">
-                Avbryt
-              </button>
-            </div>
-          </form>
-        </div>
+    <Modal
+      title="Lägg till bil"
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      submitLabel="Lägg till"
+    >
+      <div className="field-row">
+        <Field
+          label="Namn"
+          name="name"
+          value={form.name}
+          onChange={handleChange}
+        />
+        <Field
+          label="Modell"
+          name="model"
+          value={form.model}
+          onChange={handleChange}
+        />
       </div>
-    </div>
+      <div className="field-row">
+        <Field
+          label="Typ"
+          name="type"
+          value={form.type}
+          onChange={handleChange}
+        />
+        <Field
+          label="Pris per dag (kr)"
+          name="price"
+          type="number"
+          value={form.price}
+          onChange={handleChange}
+        />
+      </div>
+      <Field
+        label="Egenskap 1"
+        name="feature1"
+        value={form.feature1}
+        onChange={handleChange}
+      />
+      <Field
+        label="Egenskap 2"
+        name="feature2"
+        value={form.feature2}
+        onChange={handleChange}
+      />
+      <Field
+        label="Egenskap 3"
+        name="feature3"
+        value={form.feature3}
+        onChange={handleChange}
+      />
+      <Field
+        label="Bild (valfritt)"
+        type="file"
+        accept="image/*"
+        onChange={e => setFile(e.target.files[0])}
+      />
+    </Modal>
   )
 }

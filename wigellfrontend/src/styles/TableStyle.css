@@ -1,95 +1,109 @@
-/* ===== TABLE CONTAINER ===== */
+/* ===========================================
+   TABELLER (adminsidorna)
+   Tabellen ligger i ett kort som scrollar i sidled vid behov.
+   =========================================== */
+
+.table-card {
+  position: relative; /* håller dolda element inom kortets scrollyta */
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
 .admin-table {
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 25px;
-  background: var(--surface);
+  border-collapse: separate;
+  border-spacing: 0;
   color: var(--text);
-  font-size: 15px;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  font-size: 14.5px;
 }
 
-/* ===== HEADER ===== */
+/* ===== Rubriker ===== */
 .admin-table th {
-  cursor: pointer;
-  padding: 14px 18px; 
+  padding: 12px 14px;
   background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-align: left;
-  font-weight: 600;
-  color: var(--text-label);
-  border-bottom: 2px solid var(--border-soft);
-  transition: 0.15s ease;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
 }
 
-.admin-table th:hover {
-  background: var(--surface-muted-hover);
+.admin-table th[aria-sort] {
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
 
-/* ===== CELLS ===== */
+.admin-table th[aria-sort]:hover,
+.admin-table th[aria-sort='ascending'],
+.admin-table th[aria-sort='descending'] {
+  color: var(--text-strong);
+}
+
+.sort-arrow {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--accent-text);
+}
+
+/* ===== Celler ===== */
 .admin-table td {
-  padding: 14px 18px; 
+  padding: 12px 14px;
   border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
 }
 
-/* ===== ROW STRIPES ===== */
-.row-even {
-  background: var(--surface);
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-.row-odd {
-  background: var(--row-odd);
+.admin-table tbody tr {
+  transition: background-color 0.15s ease;
 }
 
-/* ===== ROW HOVER ===== */
-.admin-table tr:hover {
+.admin-table tbody tr:hover {
   background: var(--row-hover);
 }
 
-/* ============================================
-   ACTION BUTTONS — NEW COLORS & STYLES
-   ============================================ */
+.cell-id {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
-.action-btn {
-  padding: 7px 14px;
-  border-radius: 8px;
-  font-size: 14px;
+.cell-strong {
   font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: 0.2s ease;
-  display: inline-flex;
-  align-items: center;
+  color: var(--text-strong);
+}
+
+.cell-muted {
+  color: var(--text-muted);
+}
+
+.admin-table .table-thumb {
+  display: block;
+  width: 64px;
+  max-width: none;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: 6px;
 }
 
-/* EDIT — Mint / Teal */
-.edit-btn {
-  background: #38d6a7;
-  color: #0d4d3f;
-}
-
-.edit-btn:hover {
-  background: #2bbd92;
-}
-
-/* RETURN — Purple */
-.return-btn {
-  border: 1px solid var(--border-btn);
-  background: var(--surface);
-}
-
-.return-btn:hover {
-  background: var(--surface-hover);
-}
-
-/* 🗑 DELETE — Soft Coral */
-.delete-btn {
-  background: #ff7a7a;
-  color: #0d4d3f;
-}
-
-.delete-btn:hover {
-  background: #e86666;
+.table-empty td {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--text-muted);
 }
