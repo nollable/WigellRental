@@ -1,5 +1,5 @@
 /* ===========================================
-   RESPONSIV DESIGN – surfplatta & mobil
+   RESPONSIV DESIGN – mindre dator, surfplatta & mobil
    Laddas sist i MainLayout så att reglerna här
    skriver över desktop-stilarna.
    =========================================== */
@@ -26,50 +26,77 @@
   box-sizing: border-box;
 }
 
+/* Bilder i innehållet får aldrig bli bredare än sin yta */
+.layout-content img {
+  max-width: 100%;
+}
+
 /* ===========================================
-   SURFPLATTA (≤ 1024px)
+   MINDRE SKÄRMAR (≤ 1200px)
+   Annonskolumnen tar för mycket plats från innehållet, så den flyttas
+   ner under duken. Hela sidan scrollar i stället för bara mitten.
    =========================================== */
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .layout-container {
-    --nav-w-open: 200px;
-    grid-template-columns: var(--nav-w) 1fr;
-    grid-template-rows: 90px auto auto;
+    grid-template-columns: var(--nav-w) minmax(0, 1fr);
+    grid-template-rows: var(--header-h) auto auto;
     height: auto;
     min-height: 100vh;
   }
 
+  /* Headern ligger kvar överst, lätt genomskinlig */
   .layout-header {
-    grid-column: 1 / -1;
+    position: sticky;
+    top: 0;
+    margin-right: calc(-1 * var(--gap));
+    padding-right: var(--gap);
+    background: color-mix(in srgb, var(--frame) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
-  /* Annonserna flyttas ner under innehållet */
-  .layout-promo {
-    grid-column: 1 / -1;
-    border-left: none;
-    border-top: 1px solid var(--border);
-  }
-
-  .layout-promo > * {
-    max-width: 600px;
-    margin: 0 auto;
+  /* Menyn följer med när sidan scrollar */
+  .layout-nav {
+    grid-row: 2 / span 2;
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    height: calc(100vh - var(--header-h));
+    box-sizing: border-box;
   }
 
   .layout-content {
-    padding: 20px;
-    min-width: 0; /* låter tabeller scrolla istället för att spräcka layouten */
+    grid-column: 2;
+    min-height: calc(100vh - var(--header-h) - var(--gap));
+    overflow: visible;
   }
 
-  .layout-nav ul {
-    padding-left: 14px;
+  .layout-promo {
+    grid-column: 2;
+    margin-top: var(--gap);
+    overflow: visible;
   }
 
-  .nav-indicator {
-    left: 2px;
+  /* Annonserna läggs bredvid varandra */
+  .layout-promo .promo-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--gap);
+    padding-top: 0;
   }
 
-  /* Större tryckytor på pekskärm */
-  .layout-nav a {
-    padding: 6px 0;
+  .layout-promo .promo-card {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .layout-container {
+    --nav-w-open: 216px;
+  }
+
+  .layout-content {
+    padding: 24px;
   }
 
   /* Tabeller scrollar i sidled */
@@ -86,35 +113,34 @@
    =========================================== */
 @media (max-width: 640px) {
   .layout-container {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
+    --header-h: 58px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--header-h) auto auto auto;
+    padding: 0 8px 8px;
   }
 
-  /* Header */
   .layout-header {
-    position: relative;
-    padding: 10px 56px;
-    gap: 10px;
+    margin: 0 -8px;
+    padding: 0 8px 0 14px;
   }
 
-  .layout-header img {
-    height: 40px;
+  .brand img {
+    height: 28px;
   }
 
-  .layout-header h1 {
-    font-size: 1.4rem;
-    margin: 0;
+  .brand-name {
+    font-size: 1.05rem;
+  }
+
+  .header-actions {
+    gap: 6px;
   }
 
   .menu-toggle {
     display: grid;
     place-items: center;
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     padding: 0;
     border-radius: 50%;
     border: 1px solid var(--border);
@@ -163,46 +189,43 @@
     transform: translateY(-7px) rotate(-45deg);
   }
 
-  /* Navigation: fälls ut mjukt. Raden animeras från 0fr till 1fr,
-     så ingen höjd behöver mätas. visibility gör att länkarna inte
-     går att tabba till när menyn är stängd. */
+  /* Navigation: fälls ut mjukt under headern. Raden animeras från 0fr
+     till 1fr, så ingen höjd behöver mätas. visibility gör att länkarna
+     inte går att tabba till när menyn är stängd. */
   .layout-nav {
+    grid-row: 2;
+    grid-column: 1;
+    top: var(--header-h);
+    z-index: 40;
+    height: auto;
     display: grid;
     grid-template-rows: 0fr;
     visibility: hidden;
-    border-right: none;
-    border-bottom: 1px solid transparent;
-    padding: 0 16px;
+    margin: 0 -8px;
+    padding: 0 12px;
+    background: var(--frame);
     transition:
       grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
       padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 0.4s ease,
       visibility 0s linear 0.4s;
   }
 
   .layout-nav.open {
     grid-template-rows: 1fr;
     visibility: visible;
-    border-bottom-color: var(--border);
-    padding: 10px 16px 20px;
+    padding: 4px 12px 14px;
     transition:
       grid-template-rows 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
       padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-      border-color 0.4s ease,
       visibility 0s linear 0s;
   }
 
-  /* Lite luft i sidled så att fokusringen på inputs inte klipps.
-     Ingen vertikal padding, den skulle synas som en remsa när menyn är stängd. */
-  .layout-nav > .nav-container {
+  .layout-nav > .nav-inner {
     min-height: 0;
     overflow: hidden;
-    padding: 0 4px;
-    margin: 0 -4px;
   }
 
   .layout-nav li {
-    margin: 10px 0;
     animation: none;
   }
 
@@ -212,16 +235,16 @@
     animation-delay: calc(var(--i, 0) * 40ms + 60ms);
   }
 
-  .layout-nav li:hover {
-    transform: none;
-  }
-
   .layout-content {
-    padding: 14px;
+    grid-column: 1;
+    grid-row: 3;
+    padding: 18px 16px;
+    border-radius: 14px;
   }
 
-  .layout-content::before {
-    background-size: 80%;
+  .layout-promo {
+    grid-column: 1;
+    grid-row: 4;
   }
 
   /* Tabeller: tätare */
@@ -232,45 +255,6 @@
   .layout-container .admin-table th,
   .layout-container .admin-table td {
     padding: 10px 12px;
-  }
-
-  .layout-container .action-btn {
-    padding: 6px 10px;
-    font-size: 13px;
-  }
-
-  /* Modaler */
-  .layout-container .modal,
-  .layout-container .addcar-modal,
-  .layout-container .edit-car-modal {
-    padding: 18px;
-  }
-
-  .layout-container .modal-actions {
-    flex-wrap: wrap;
-  }
-
-  /* Bilkort & bokningar */
-  .layout-container .car-list {
-    justify-content: center;
-  }
-
-  .layout-container .car-card {
-    width: 100%;
-  }
-
-  .layout-content .bookings-list {
-    grid-template-columns: 1fr;
-  }
-
-  .layout-content img {
-    max-width: 100%;
-    height: auto;
-  }
-
-  /* Formulär (registrering m.m.) */
-  .layout-container .register-box {
-    width: 100%;
   }
 
   /* 16px förhindrar att iOS zoomar in vid fokus på inputs */

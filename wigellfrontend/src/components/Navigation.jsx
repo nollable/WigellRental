@@ -1,8 +1,62 @@
 import { useLayoutEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import LoginSection from './LoginSection'
+import {
+  CalendarPlusIcon,
+  CarIcon,
+  ClipboardIcon,
+  HomeIcon,
+  KeyIcon,
+  UserIcon,
+  UsersIcon,
+  GaugeIcon,
+} from './Icons'
 
-export default function Navigation() {
+const PUBLIC_LINKS = [
+  { to: '/', label: 'Hem', icon: HomeIcon, end: true },
+  { to: '/cars', label: 'Våra bilar', icon: CarIcon },
+  { to: '/under-huven', label: 'Under huven', icon: GaugeIcon },
+]
+
+const USER_LINKS = [
+  { to: '/bookcar', label: 'Boka en bil', icon: CalendarPlusIcon },
+  { to: '/bookings', label: 'Mina bokningar', icon: ClipboardIcon },
+  { to: '/userprofile', label: 'Min profil', icon: UserIcon },
+]
+
+const ADMIN_LINKS = [
+  { to: '/admin/users', label: 'Användare', icon: UsersIcon },
+  { to: '/admin/cars', label: 'Bilar', icon: KeyIcon },
+  { to: '/admin/bookings', label: 'Bokningar', icon: ClipboardIcon },
+]
+
+function NavGroup({ title, links, collapsed }) {
+  return (
+    <div className="nav-group">
+      {title && <p className="nav-group-title">{title}</p>}
+      <ul>
+        {links.map(link => {
+          const Icon = link.icon
+          return (
+            <li key={link.to}>
+              <NavLink
+                to={link.to}
+                end={link.end}
+                className="nav-link"
+                // Tooltip när menyn är infälld och bara ikonerna syns
+                title={collapsed ? link.label : undefined}
+              >
+                <Icon className="nav-icon" />
+                <span className="nav-label">{link.label}</span>
+              </NavLink>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+export default function Navigation({ collapsed = false }) {
   const auth = localStorage.getItem('auth')
   const user = localStorage.getItem('user')
     ? JSON.parse(localStorage.getItem('user'))
@@ -15,7 +69,7 @@ export default function Navigation() {
   const navRef = useRef(null)
   const indicatorRef = useRef(null)
 
-  // Flytta indikatorn till den aktiva länken. Mäts med getBoundingClientRect
+  // Flytta markeringen till den aktiva länken. Mäts med getBoundingClientRect
   // i stället för offsetTop: ett <li> mitt i sin inslide-animation blir
   // tillfälligt offsetParent i Chrome och ger då fel värde. Animationerna
   // flyttar bara i sidled, så Y-led blir rätt ändå.
@@ -49,51 +103,18 @@ export default function Navigation() {
   }, [pathname, isLoggedIn, isAdmin])
 
   return (
-    <nav className="nav-container" ref={navRef}>
+    <nav className="nav-container" ref={navRef} aria-label="Huvudmeny">
       <span className="nav-indicator" ref={indicatorRef} aria-hidden="true" />
-      <ul>
-        <li>
-          <NavLink to="/" end>Hem</NavLink>
-        </li>
 
-        <li>
-          <NavLink to="/cars">Våra bilar</NavLink>
-        </li>
+      <NavGroup links={PUBLIC_LINKS} collapsed={collapsed} />
 
-        <li>
-          <NavLink to="/under-huven">Under huven</NavLink>
-        </li>
+      {isLoggedIn && (
+        <NavGroup title="Mitt konto" links={USER_LINKS} collapsed={collapsed} />
+      )}
 
-        {isLoggedIn && (
-          <>
-            <li>
-              <NavLink to="/bookings">Bokningar</NavLink>
-            </li>
-            <li>
-              <NavLink to="/bookcar">Boka en bil</NavLink>
-            </li>
-            <li>
-              <NavLink to="/userprofile">Min Profil</NavLink>
-            </li>
-          </>
-        )}
-
-        {isAdmin && (
-          <>
-            <li>
-              <NavLink to="/admin/users">Admin – Användare</NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/cars">Admin – Bilar</NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/bookings">Admin – Bokningar</NavLink>
-            </li>
-          </>
-        )}
-      </ul>
-
-      <LoginSection />
+      {isAdmin && (
+        <NavGroup title="Admin" links={ADMIN_LINKS} collapsed={collapsed} />
+      )}
     </nav>
   )
 }

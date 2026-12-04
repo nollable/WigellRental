@@ -140,7 +140,7 @@
   height: 10px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: var(--bg-content);
+  background: var(--canvas);
   border: 1px solid var(--info-border);
 }
 
@@ -468,7 +468,7 @@
   border: 3px solid currentColor;
   border-radius: 10px;
   box-shadow:
-    inset 0 0 0 3px var(--bg-content),
+    inset 0 0 0 3px var(--canvas),
     inset 0 0 0 5px currentColor;
   text-transform: uppercase;
   transform: rotate(-6deg);
@@ -523,6 +523,12 @@
 }
 
 @container home (max-width: 520px) {
+  /* Etikett och knapp staplas, så att båda raderna ser likadana ut */
+  .keycard-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .timeline {
     padding-left: 48px;
   }

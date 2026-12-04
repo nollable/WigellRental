@@ -1,0 +1,159 @@
+/* ===== Inloggning / konto i headern ===== */
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account {
+  position: relative;
+}
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.account-trigger:hover,
+.account-trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.account-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.account-chevron {
+  color: var(--text-muted);
+  transition: transform 0.25s ease;
+}
+
+.account-trigger[aria-expanded='true'] .account-chevron {
+  transform: rotate(180deg);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.avatar-lg {
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+}
+
+/* ===== Rullgardinen ===== */
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  width: 240px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+  animation: accountMenuIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes accountMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+.account-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 12px;
+}
+
+.account-menu-name {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.account-menu-role {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.account-menu hr {
+  margin: 6px 4px;
+  border: none;
+  border-top: 1px solid var(--border-soft);
+}
+
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  animation: none;
+}
+
+.account-menu-item svg {
+  color: var(--text-muted);
+}
+
+.account-menu-item:hover,
+.account-menu-item:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-strong);
+}
+
+.account-logout,
+.account-logout svg,
+.account-logout:hover {
+  color: var(--status-ended-text);
+}
+
+/* Mobil: bara avataren, och bara "Logga in" när man är utloggad */
+@media (max-width: 640px) {
+  .account-name,
+  .account-chevron,
+  .account-register {
+    display: none;
+  }
+
+  .account-trigger {
+    padding: 0 3px;
+  }
+}
