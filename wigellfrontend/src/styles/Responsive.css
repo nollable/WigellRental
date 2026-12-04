@@ -9,12 +9,6 @@
   display: none;
 }
 
-/* Formulär krymper vid behov */
-.layout-container .register-box {
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
 /* Bilder i innehållet får aldrig bli bredare än sin yta */
 .layout-content img {
   max-width: 100%;
