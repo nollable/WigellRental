@@ -104,6 +104,12 @@
   width: 100%;
 }
 
+/* Fyrkantig knapp med bara en ikon */
+.btn-icon {
+  width: 34px;
+  padding: 0;
+}
+
 /* ---------- Sidrubrik ---------- */
 
 .page-header {
@@ -450,4 +456,14 @@
   .modal-actions .btn {
     flex: 1;
   }
+}
+
+/* Text som bara skärmläsare ska läsa */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

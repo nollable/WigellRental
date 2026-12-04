@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import BookingTable from '../../components/BookingTable'
 import EditBookingModal from '../../components/EditBookingModal'
+import { activeOfTotal } from '../../utils/format'
 
 export default function AdminBookings() {
   const [bookings, setBookings] = useState([])
@@ -72,7 +73,7 @@ export default function AdminBookings() {
 
   function getUsername(userId) {
     const user = users.find(u => u.id === userId)
-    return user ? user.username : 'Unknown'
+    return user ? user.username : 'Okänd'
   }
 
   const enrichedBookings = bookings.map(b => ({
@@ -159,8 +160,19 @@ export default function AdminBookings() {
 
   return (
     <div className="page-fade">
-      <div style={{ padding: '20px' }}>
-        <h1>Admin – Bokningar</h1>
+      <div>
+        <header className="page-header">
+          <div>
+            <p className="eyebrow">Admin</p>
+            <h1>Bokningar</h1>
+            <p className="page-subtitle">
+              {activeOfTotal(
+                bookings.filter(b => b.active).length,
+                bookings.length,
+              )}
+            </p>
+          </div>
+        </header>
 
         <BookingTable
           bookings={sortedBookings}

@@ -103,6 +103,28 @@ export const ChevronLeftIcon = props => (
   </Icon>
 )
 
+export const PencilIcon = props => (
+  <Icon {...props}>
+    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+    <path d="M13.5 6.5l4 4" />
+  </Icon>
+)
+
+export const TrashIcon = props => (
+  <Icon {...props}>
+    <path d="M4 7h16M10 11v6M14 11v6" />
+    <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+    <path d="M9 7V4h6v3" />
+  </Icon>
+)
+
+export const ReturnIcon = props => (
+  <Icon {...props}>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Icon>
+)
+
 export const ArrowRightIcon = props => (
   <Icon {...props}>
     <path d="M5 12h14M13 6l6 6-6 6" />

@@ -9,18 +9,7 @@
   display: none;
 }
 
-/* Modaler får aldrig bli bredare/högre än skärmen */
-.layout-container .modal,
-.layout-container .addcar-modal,
-.layout-container .edit-car-modal {
-  max-width: 92vw;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-
-/* Kort och formulär krymper vid behov */
-.layout-container .car-card,
+/* Formulär krymper vid behov */
 .layout-container .register-box {
   max-width: 100%;
   box-sizing: border-box;
@@ -97,14 +86,6 @@
 
   .layout-content {
     padding: 24px;
-  }
-
-  /* Tabeller scrollar i sidled */
-  .layout-container .admin-table {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
   }
 }
 

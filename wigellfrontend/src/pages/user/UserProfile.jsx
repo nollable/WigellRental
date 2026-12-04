@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import EditUserModal from '../../components/EditUserModal'
+import '../../styles/Profile.css'
 
 export default function UserProfile() {
   const auth = localStorage.getItem('auth')
@@ -28,32 +29,67 @@ export default function UserProfile() {
     fetchUser()
   }, [auth, storedUser.id])
 
-  if (!currentUser) return <p>Laddar profil...</p>
+  if (!currentUser) {
+    return (
+      <div className="profile-card" aria-hidden="true">
+        <span className="skeleton" style={{ height: 220 }} />
+      </div>
+    )
+  }
+
+  const initials =
+    `${currentUser.firstName?.[0] ?? ''}${currentUser.lastName?.[0] ?? ''}`.toUpperCase() ||
+    currentUser.username.charAt(0).toUpperCase()
 
   return (
     <div className="page-fade">
-      <div style={{ padding: '20px' }}>
-        <h1>Min profil</h1>
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Mitt konto</p>
+          <h1>Min profil</h1>
+          <p className="page-subtitle">
+            Det här vet vi om dig. Inget mer, vi lovar.
+          </p>
+        </div>
+      </header>
 
-        <p>
-          <b>Förnamn:</b> {currentUser.firstName}
-        </p>
-        <p>
-          <b>Efternamn:</b> {currentUser.lastName}
-        </p>
-        <p>
-          <b>Användarnamn:</b> {currentUser.username}
-        </p>
-        <p>
-          <b>Email:</b> {currentUser.email}
-        </p>
-        <p>
-          <b>Telefon:</b> {currentUser.phone}
-        </p>
+      <div className="profile-card">
+        <div className="profile-head">
+          <span className="avatar profile-avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <div className="profile-name">
+            <h2>
+              {currentUser.firstName} {currentUser.lastName}
+            </h2>
+            <p>@{currentUser.username}</p>
+          </div>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => setIsEditing(true)}
+          >
+            Redigera profil
+          </button>
+        </div>
 
-        <button className="edit-btn" onClick={() => setIsEditing(true)}>
-          Redigera min profil
-        </button>
+        <dl className="profile-details">
+          <div>
+            <dt>E-post</dt>
+            <dd>{currentUser.email}</dd>
+          </div>
+          <div>
+            <dt>Telefon</dt>
+            <dd>{currentUser.phone}</dd>
+          </div>
+          <div>
+            <dt>Användarnamn</dt>
+            <dd>{currentUser.username}</dd>
+          </div>
+          <div>
+            <dt>Bokningar hittills</dt>
+            <dd>{currentUser.noOfOrders ?? 0}</dd>
+          </div>
+        </dl>
 
         {isEditing && (
           <EditUserModal

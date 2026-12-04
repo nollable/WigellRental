@@ -1,0 +1,89 @@
+/* ===========================================
+   MIN PROFIL
+   =========================================== */
+
+.profile-card {
+  max-width: 720px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 28px 24px;
+  /* Ett svagt sken i accentfärgen bakom avataren */
+  background: radial-gradient(
+    120% 140% at 0% 0%,
+    var(--nav-active-bg) 0%,
+    transparent 60%
+  );
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  font-size: 24px;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+
+.profile-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--text-strong);
+}
+
+.profile-name p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+
+.profile-details > div {
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.profile-details dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.profile-details dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .profile-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-head,
+  .profile-details > div {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

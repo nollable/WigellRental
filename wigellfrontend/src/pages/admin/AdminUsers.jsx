@@ -42,14 +42,14 @@ export default function AdminUsers() {
   }
 
   async function handleDelete(id) {
-    if (!confirm('Delete user?')) return
+    if (!confirm('Ta bort användaren?')) return
 
     const res = await fetch(`/api/v1/users/${id}`, {
       method: 'DELETE',
       headers: { Authorization: 'Basic ' + auth },
     })
 
-    if (!res.ok) return alert('Could not delete user')
+    if (!res.ok) return alert('Kunde inte ta bort användaren.')
 
     setUsers(users.filter(u => u.id !== id))
   }
@@ -64,12 +64,17 @@ export default function AdminUsers() {
 
   return (
     <div className="page-fade">
-      <div style={{ padding: '20px' }}>
-        <h1>Admin – Users</h1>
-
-        <button className="edit-btn" onClick={() => setIsAdding(true)}>
-          Skapa Användare
-        </button>
+      <div>
+        <header className="page-header">
+          <div>
+            <p className="eyebrow">Admin</p>
+            <h1>Användare</h1>
+            <p className="page-subtitle">{users.length} konton i systemet.</p>
+          </div>
+          <button className="btn btn-primary" onClick={() => setIsAdding(true)}>
+            Ny användare
+          </button>
+        </header>
 
         <UsersTable
           users={sortedUsers}
