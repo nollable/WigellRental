@@ -75,8 +75,8 @@ export default function UnderHuven() {
       <h1>Under huven</h1>
       <p className="uh-intro">
         WigellRentals körs inte i något stort moln, utan på en Raspberry Pi
-        (ARM64) hemma. Allt startas med Docker Compose – en container var för
-        nginx/frontend, Spring Boot och MySQL. Så här hänger det ihop.
+        (ARM64) hemma. Allt startas med Docker Compose, en container var för
+        nginx/frontend, Spring Boot och MySQL. Så här hänger det ihop:
       </p>
 
       <h2>Vägen för ett anrop</h2>
@@ -95,8 +95,8 @@ export default function UnderHuven() {
           <strong>Frontend:</strong> React 19 + Vite, React Router
         </li>
         <li>
-          <strong>Webbserver:</strong> nginx (statiska filer + reverse proxy
-          för /api)
+          <strong>Webbserver:</strong> nginx (statiska filer + reverse proxy för
+          /api)
         </li>
         <li>
           <strong>Backend:</strong> Spring Boot (Java)
