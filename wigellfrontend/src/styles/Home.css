@@ -1,0 +1,560 @@
+/* ===========================================
+   STARTSIDAN
+   Använder bara färgtokens från index.css så att
+   ljust och mörkt tema fungerar utan särfall.
+   =========================================== */
+
+.home {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  line-height: 1.7;
+}
+
+.home h2 {
+  margin-bottom: 4px;
+}
+
+.home-section {
+  margin-top: 72px;
+}
+
+.section-lead {
+  margin: 0 0 28px;
+  color: var(--text-muted);
+}
+
+/* ---------- Hero ---------- */
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.home-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+.hero-accent {
+  color: var(--accent-text);
+}
+
+.hero-lead {
+  margin: 0 0 28px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  max-width: 34em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-btn {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.home-btn:hover {
+  transform: translateY(-1px);
+}
+
+.home-btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+}
+
+.home-btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.home-btn-ghost {
+  color: var(--text);
+  border: 1px solid var(--border-btn);
+}
+
+.home-btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--border-btn-hover);
+  background: var(--surface-hover);
+}
+
+.home-btn:focus-visible,
+.keycard-value:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ---------- Nyckelkortet (demokonto) ---------- */
+
+.keycard {
+  position: relative;
+  padding: 34px 22px 18px;
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: rotate(-1.5deg);
+  transition: transform 0.25s ease;
+}
+
+.keycard:hover {
+  transform: rotate(0deg);
+}
+
+/* Hålet för nyckelringen */
+.keycard-hole {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 44px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--bg-content);
+  border: 1px solid var(--info-border);
+}
+
+.keycard-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.keycard-text {
+  margin: 4px 0 14px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.keycard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--info-border);
+}
+
+.keycard-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.keycard-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.keycard-value:hover {
+  border-color: var(--accent);
+}
+
+.keycard-value code {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.keycard-hint {
+  min-width: 5.5em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.keycard-value.is-copied .keycard-hint {
+  background: var(--status-active-bg);
+  color: var(--status-active-text);
+}
+
+.keycard-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Tidslinje med väg ---------- */
+
+.timeline {
+  position: relative;
+  padding-left: 64px;
+}
+
+.road {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 30px;
+  border-radius: 15px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+/* Mittlinjen */
+.road::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--text-muted) 0 10px,
+    transparent 10px 20px
+  );
+  opacity: 0.5;
+}
+
+.road-car {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--progress, 0) * (100% - 36px));
+  width: 20px;
+  height: 34px;
+  transform: translateX(-50%) rotate(180deg); /* framåt = nedåt */
+  transition: top 0.12s linear;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.road-car svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stop {
+  position: relative;
+  padding-bottom: 44px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.stop:last-child {
+  padding-bottom: 0;
+}
+
+.stop.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hållplatsen på vägen: vägens mitt (14 + 15) minus halva markören minus padding */
+.stop-marker {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: -43px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+}
+
+.stop-when {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+}
+
+.stop-body h3 {
+  margin: 8px 0 6px;
+  font-size: 1.3rem;
+  color: var(--text-strong);
+}
+
+.stop-body p {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+}
+
+/* Citatet som pratbubbla */
+.speech {
+  position: relative;
+  margin: 18px 0 22px;
+  padding: 16px 20px;
+  max-width: 30em;
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.speech::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 28px;
+  width: 16px;
+  height: 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+/* Flottan som växer */
+.fleet {
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+}
+
+.fleet-row {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--border);
+}
+
+.fleet-car {
+  width: 44px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.footnote {
+  font-size: 13px;
+  color: var(--text-muted) !important;
+}
+
+/* Vanliga frågor */
+.faq {
+  margin: 8px 0 0;
+  padding: 14px 18px;
+  max-width: 30em;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-muted);
+  border-radius: 0 10px 10px 0;
+}
+
+.faq dt {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.faq dd {
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+}
+
+.faq dd:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Siffror ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.stat-value {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value small {
+  font-size: 1.4rem;
+  margin-left: 2px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ---------- Stämpeln ---------- */
+
+.stamp-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 72px;
+}
+
+.stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 28px;
+  color: var(--accent);
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px var(--bg-content),
+    inset 0 0 0 5px currentColor;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+  /* Lite slitet, som en gammal gummistämpel */
+  mask-image: repeating-radial-gradient(
+    circle at 30% 40%,
+    #000 0 3px,
+    rgba(0, 0, 0, 0.7) 3px 4px
+  );
+  transition: transform 0.3s ease;
+}
+
+.stamp:hover {
+  transform: rotate(-2deg) scale(1.03);
+}
+
+.stamp-top,
+.stamp-bottom {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.stamp-main {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.stamp-bottom {
+  text-transform: none;
+  font-style: italic;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Responsivt ---------- */
+
+@media (max-width: 820px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .keycard {
+    max-width: 420px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .timeline {
+    padding-left: 48px;
+  }
+
+  .road {
+    left: 8px;
+    width: 24px;
+  }
+
+  /* vägens mitt (8 + 12) - 8 - 48 */
+  .stop-marker {
+    left: -36px;
+  }
+
+  .road-car {
+    width: 16px;
+    height: 28px;
+    top: calc(var(--progress, 0) * (100% - 30px));
+  }
+
+  .stat-value {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .road-car,
+  .keycard,
+  .stamp,
+  .home-btn {
+    transition: none;
+  }
+}
