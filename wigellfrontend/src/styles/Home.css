@@ -4,7 +4,10 @@
    ljust och mörkt tema fungerar utan särfall.
    =========================================== */
 
+/* Layouten styrs av innehållsytans bredd (container queries),
+   inte fönstrets, eftersom sidomenyn och reklamkolumnen tar plats */
 .home {
+  container: home / inline-size;
   max-width: 960px;
   margin: 0 auto;
   padding: 32px 20px 64px;
@@ -156,9 +159,10 @@
 
 .keycard-row {
   display: flex;
+  flex-wrap: wrap; /* knappen hamnar under etiketten om det blir trångt */
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   padding: 8px 0;
   border-top: 1px dashed var(--info-border);
 }
@@ -503,7 +507,7 @@
 
 /* ---------- Responsivt ---------- */
 
-@media (max-width: 820px) {
+@container home (max-width: 820px) {
   .home-hero {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -518,7 +522,7 @@
   }
 }
 
-@media (max-width: 520px) {
+@container home (max-width: 520px) {
   .timeline {
     padding-left: 48px;
   }
