@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #3a7afe; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #c96442; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="14" />
+  <g transform="translate(0 16)">
+    <path d="M6 19 L10 11 Q12 7 17 7 L38 7 Q43 7 47 11 L52 15 L58 16 Q61 17 61 20 L61 22 L3 22 L3 20 Q3 19 6 19 Z" fill="#ffffff" />
+    <path class="bg" d="M17 10 L25 10 L25 15 L13 15 Z M28 10 L37 10 Q41 10 44 15 L28 15 Z" />
+    <circle cx="16" cy="22" r="6" class="bg" />
+    <circle cx="16" cy="22" r="4.5" fill="#ffffff" />
+    <circle cx="48" cy="22" r="6" class="bg" />
+    <circle cx="48" cy="22" r="4.5" fill="#ffffff" />
+  </g>
+</svg>
