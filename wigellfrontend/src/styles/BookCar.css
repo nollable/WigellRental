@@ -1,31 +1,119 @@
-/* ===== Whole page ===== */
+/* ===========================================
+   BOKA EN BIL
+   Kalendern till vänster, lediga bilar till höger.
+   Staplas när duken är smal (container query).
+   =========================================== */
+
 .bookcar-page {
-  padding: 20px;
+  container: bookcar / inline-size;
 }
 
-/* Calendar wrapper */
-.datepicker-wrapper {
-  margin-bottom: 20px;
+.bookcar-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
 }
 
-/* Info text */
-.bookcar-info-text {
-  font-size: 15px;
-  color: var(--text-secondary);
+.bookcar-calendar {
+  position: sticky;
+  top: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-/* Results section */
-.car-results {
-  margin-top: 20px;
+.bookcar-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
 }
 
-/* Layout for CarCard */
-.car-list {
+.bookcar-summary dt {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.bookcar-summary dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.bookcar-results-title {
   display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: flex-start;
-  margin-top: 20px;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+  color: var(--text-strong);
+}
+
+.bookcar-results .car-grid {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+@container bookcar (max-width: 760px) {
+  .bookcar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bookcar-calendar {
+    position: static;
+    justify-self: start;
+  }
+}
+
+/* ===== Datumväljaren =====
+   react-datepicker har egna färger; här anpassas den till temat. */
+.bookcar-calendar .react-datepicker {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.bookcar-calendar .react-datepicker__header {
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+}
+
+.bookcar-calendar .react-datepicker__current-month {
+  font-size: 1rem;
+  text-transform: capitalize;
+}
+
+.bookcar-calendar .react-datepicker__day-name,
+.bookcar-calendar .react-datepicker__day {
+  width: 2.2rem;
+  line-height: 2.2rem;
+  margin: 0.12rem;
+}
+
+.bookcar-calendar .react-datepicker__day {
+  border-radius: 8px;
+}
+
+.bookcar-calendar .react-datepicker__day--in-selecting-range,
+.bookcar-calendar .react-datepicker__day--in-range {
+  background: var(--nav-active-bg);
+  color: var(--accent-text);
+}
+
+.bookcar-calendar .react-datepicker__day--selected,
+.bookcar-calendar .react-datepicker__day--range-start,
+.bookcar-calendar .react-datepicker__day--range-end,
+.bookcar-calendar .react-datepicker__day--selecting-range-start {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* ===== Datumväljaren i mörkt tema =====
@@ -61,13 +149,7 @@
   color: var(--text);
 }
 
-[data-theme='dark'] .react-datepicker__day--in-selecting-range {
-  background: var(--accent-ring);
-  color: var(--text);
-}
-
 [data-theme='dark'] .react-datepicker__day--selected,
-[data-theme='dark'] .react-datepicker__day--in-range,
 [data-theme='dark'] .react-datepicker__day--range-start,
 [data-theme='dark'] .react-datepicker__day--range-end {
   background: var(--accent);
@@ -85,4 +167,10 @@
 
 [data-theme='dark'] .react-datepicker__navigation:hover *::before {
   border-color: var(--text);
+}
+
+/* Kalendern ligger på ett kort i mörkt tema, inte på egen bakgrund */
+[data-theme='dark'] .bookcar-calendar .react-datepicker,
+[data-theme='dark'] .bookcar-calendar .react-datepicker__header {
+  background: transparent;
 }

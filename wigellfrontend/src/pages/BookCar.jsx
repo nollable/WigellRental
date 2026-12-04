@@ -1,13 +1,22 @@
 import { useState } from 'react'
-import DatePicker from 'react-datepicker'
+import DatePicker, { registerLocale } from 'react-datepicker'
 import { format } from 'date-fns'
+import { sv } from 'date-fns/locale'
 import 'react-datepicker/dist/react-datepicker.css'
 import CarCard from '../components/CarCard'
+import { CarTileSkeleton } from '../components/CarTile'
+import { CalendarPlusIcon, CarIcon } from '../components/Icons'
+import { pluralDays } from '../utils/format'
+import '../styles/CarCard.css'
 import '../styles/BookCar.css'
+
+// Svenska månadsnamn och måndag som första veckodag i kalendern
+registerLocale('sv', sv)
 
 export default function BookCar() {
   const [availableCars, setAvailableCars] = useState([])
   const [dateRange, setDateRange] = useState([null, null])
+  const [searching, setSearching] = useState(false)
   const [startDate, endDate] = dateRange
 
   const auth = localStorage.getItem('auth')
@@ -19,6 +28,7 @@ export default function BookCar() {
     const from = format(start, 'yyyy-MM-dd')
     const to = format(end, 'yyyy-MM-dd')
 
+    setSearching(true)
     try {
       const response = await fetch(
         `/api/v1/cars/available?from=${from}&to=${to}`,
@@ -40,6 +50,8 @@ export default function BookCar() {
     } catch (err) {
       console.error('Fel vid hämtning av lediga bilar', err)
       setAvailableCars([])
+    } finally {
+      setSearching(false)
     }
   }
 
@@ -66,53 +78,100 @@ export default function BookCar() {
     }
   }
 
+  const hasRange = Boolean(startDate && endDate)
+
   return (
-    <div className="page-fade">
-      <div className="bookcar-page">
-        <h1>Boka bil</h1>
+    <div className="page-fade bookcar-page">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Bokning</p>
+          <h1>Boka en bil</h1>
+          <p className="page-subtitle">
+            Välj datum, så visar vi vilka bilar som är lediga.
+          </p>
+        </div>
+      </header>
 
-        <h3>Välj datum</h3>
-
-        <div className="datepicker-wrapper">
+      <div className="bookcar-layout">
+        <aside className="bookcar-calendar">
           <DatePicker
             selectsRange
             startDate={startDate}
             endDate={endDate}
             onChange={handleDateChange}
+            minDate={new Date()}
+            locale="sv"
             inline
           />
-        </div>
 
-        {!startDate || !endDate ? (
-          <p className="bookcar-info-text">
-            Välj ett datumintervall för att se lediga bilar.
-          </p>
-        ) : (
-          <div className="car-results">
-            <h2>Lediga bilar ({totalDays} dagar)</h2>
-
-            <div className="car-list">
-              {availableCars.length === 0 && (
-                <p className="bookcar-info-text">
-                  Inga bilar lediga för valt datum.
-                </p>
-              )}
-
-              {availableCars.map(car => (
-                <CarCard
-                  key={car.id}
-                  car={car}
-                  totalDays={totalDays}
-                  totalPrice={car.price * totalDays}
-                  startDate={startDate}
-                  endDate={endDate}
-                  user={user}
-                  auth={auth}
-                />
-              ))}
+          <dl className="bookcar-summary">
+            <div>
+              <dt>Hämtas</dt>
+              <dd>{startDate ? format(startDate, 'd MMM', { locale: sv }) : '–'}</dd>
             </div>
-          </div>
-        )}
+            <div>
+              <dt>Lämnas</dt>
+              <dd>{endDate ? format(endDate, 'd MMM', { locale: sv }) : '–'}</dd>
+            </div>
+            <div>
+              <dt>Längd</dt>
+              <dd>{hasRange ? pluralDays(totalDays) : '–'}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <section className="bookcar-results" aria-live="polite">
+          {!hasRange ? (
+            <div className="empty-state">
+              <span className="empty-state-icon">
+                <CalendarPlusIcon size={26} />
+              </span>
+              <h2>Välj ett datumintervall</h2>
+              <p>
+                Klicka på första och sista dagen i kalendern. Bilarna står
+                redan och väntar.
+              </p>
+            </div>
+          ) : (
+            <>
+              <h2 className="bookcar-results-title">
+                Lediga bilar
+                <span className="badge">{pluralDays(totalDays)}</span>
+              </h2>
+
+              {searching ? (
+                <div className="car-grid">
+                  {Array.from({ length: 3 }, (_, i) => (
+                    <CarTileSkeleton key={i} />
+                  ))}
+                </div>
+              ) : availableCars.length === 0 ? (
+                <div className="empty-state">
+                  <span className="empty-state-icon">
+                    <CarIcon size={26} />
+                  </span>
+                  <h2>Allt är uthyrt de dagarna</h2>
+                  <p>Prova andra datum. Någon bil brukar dyka upp.</p>
+                </div>
+              ) : (
+                <div className="car-grid">
+                  {availableCars.map(car => (
+                    <CarCard
+                      key={car.id}
+                      car={car}
+                      totalDays={totalDays}
+                      totalPrice={car.price * totalDays}
+                      startDate={startDate}
+                      endDate={endDate}
+                      user={user}
+                      auth={auth}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </section>
       </div>
     </div>
   )
