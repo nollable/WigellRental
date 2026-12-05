@@ -1,88 +1,145 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { CheckIcon, PaletteIcon } from './Icons'
+import {
+  AUTO,
+  THEMES,
+  applyTheme,
+  findTheme,
+  loadChoice,
+  resolveTheme,
+  saveChoice,
+} from '../themes'
 import '../styles/ThemeToggle.css'
 
-const STORAGE_KEY = 'theme'
-const THEME_COLORS = { light: '#ffffff', dark: '#11151c' }
+// "Automatiskt" visas med ljusa och mörka temats bakgrund sida vid sida
+const OPTIONS = [
+  {
+    id: AUTO,
+    label: 'Automatiskt',
+    hint: 'Följer systemet',
+    swatch: [findTheme('light').swatch[0], findTheme('dark').swatch[0], '#3a7afe'],
+  },
+  ...THEMES,
+]
 
-function applyTheme(theme) {
-  const root = document.documentElement
-
-  // Tillfällig klass som tonar över alla färger mjukt
-  root.classList.add('theme-transition')
-  root.dataset.theme = theme
-  root.dataset.mode = theme
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', THEME_COLORS[theme])
-  window.setTimeout(() => root.classList.remove('theme-transition'), 350)
-}
-
+// Temaväljare i headern: palettknapp som öppnar en meny med alla teman
 export default function ThemeToggle() {
   // index.html har redan satt rätt tema innan React startade
-  const [theme, setTheme] = useState(() =>
-    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
-  )
+  const [choice, setChoice] = useState(loadChoice)
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const triggerRef = useRef(null)
+  const itemRefs = useRef([])
 
-  // Följ systemets inställning så länge användaren inte valt själv
+  // Följ systemets inställning så länge användaren valt "Automatiskt"
   useEffect(() => {
+    if (choice !== AUTO) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = (e) => {
-      if (localStorage.getItem(STORAGE_KEY)) return
-      const next = e.matches ? 'dark' : 'light'
-      applyTheme(next)
-      setTheme(next)
-    }
+    const onChange = () => applyTheme(resolveTheme(AUTO))
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
-  }, [])
+  }, [choice])
 
-  const toggle = () => {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    localStorage.setItem(STORAGE_KEY, next)
-    applyTheme(next)
-    setTheme(next)
+  // Stäng vid klick utanför eller Escape
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  // Flytta fokus till det valda temat när menyn öppnas
+  useEffect(() => {
+    if (!open) return
+    const index = OPTIONS.findIndex((o) => o.id === choice)
+    itemRefs.current[Math.max(index, 0)]?.focus()
+  }, [open, choice])
+
+  const select = (id) => {
+    saveChoice(id)
+    applyTheme(resolveTheme(id))
+    setChoice(id)
+    setOpen(false)
+    triggerRef.current?.focus()
   }
 
-  const isDark = theme === 'dark'
+  // Piltangenter, Home och End mellan alternativen
+  const onMenuKeyDown = (e) => {
+    const items = itemRefs.current
+    const current = items.indexOf(document.activeElement)
+    const last = items.length - 1
+    let next
+    if (e.key === 'ArrowDown') next = current >= last ? 0 : current + 1
+    else if (e.key === 'ArrowUp') next = current <= 0 ? last : current - 1
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = last
+    else if (e.key === 'Tab') setOpen(false)
+    if (next !== undefined) {
+      e.preventDefault()
+      items[next]?.focus()
+    }
+  }
+
+  const current = OPTIONS.find((o) => o.id === choice)
 
   return (
-    <button
-      type="button"
-      className="theme-toggle"
-      onClick={toggle}
-      aria-label={isDark ? 'Byt till ljust tema' : 'Byt till mörkt tema'}
-      title={isDark ? 'Ljust tema' : 'Mörkt tema'}
-    >
-      {/* Solen morfar till en måne: en maskcirkel glider in och strålarna drar sig undan */}
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <mask id="theme-toggle-mask">
-          <rect width="24" height="24" fill="white" />
-          <circle className="theme-toggle-cutout" cx="24" cy="4" r="7" fill="black" />
-        </mask>
-        <circle
-          className="theme-toggle-core"
-          cx="12"
-          cy="12"
-          r="5"
-          fill="currentColor"
-          mask="url(#theme-toggle-mask)"
-        />
-        <g
-          className="theme-toggle-rays"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <line x1="12" y1="1.5" x2="12" y2="3.5" />
-          <line x1="12" y1="20.5" x2="12" y2="22.5" />
-          <line x1="1.5" y1="12" x2="3.5" y2="12" />
-          <line x1="20.5" y1="12" x2="22.5" y2="12" />
-          <line x1="4.6" y1="4.6" x2="6" y2="6" />
-          <line x1="18" y1="18" x2="19.4" y2="19.4" />
-          <line x1="4.6" y1="19.4" x2="6" y2="18" />
-          <line x1="18" y1="6" x2="19.4" y2="4.6" />
-        </g>
-      </svg>
-    </button>
+    <div className="theme-picker" ref={ref}>
+      <button
+        type="button"
+        ref={triggerRef}
+        className="theme-toggle"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Välj tema (nu: ${current.label})`}
+        title="Välj tema"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <PaletteIcon size={20} />
+      </button>
+
+      {open && (
+        <div className="theme-menu" role="menu" aria-label="Tema" onKeyDown={onMenuKeyDown}>
+          <p className="theme-menu-title">Tema</p>
+          {OPTIONS.map((option, i) => {
+            const selected = option.id === choice
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={selected}
+                tabIndex={-1}
+                ref={(el) => (itemRefs.current[i] = el)}
+                className="theme-menu-item"
+                onClick={() => select(option.id)}
+              >
+                <span className="theme-swatch" aria-hidden="true">
+                  {option.swatch.map((color, j) => (
+                    <span key={j} style={{ background: color }} />
+                  ))}
+                </span>
+                <span className="theme-menu-label">
+                  {option.label}
+                  {option.hint && <small>{option.hint}</small>}
+                </span>
+                {selected && <CheckIcon size={18} className="theme-menu-check" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
   )
 }

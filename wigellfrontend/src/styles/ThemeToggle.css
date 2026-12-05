@@ -29,42 +29,113 @@
   overflow: visible;
 }
 
-/* ===== Sol → måne =====
-   !important + två klasser så att .theme-transition i index.css
-   inte skriver över ikonens egna övergångar under bytet. */
-.theme-toggle .theme-toggle-core {
-  transition: r 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) !important;
+.theme-toggle[aria-expanded='true'] {
+  background: var(--surface-hover);
+  color: var(--text-strong);
 }
 
-.theme-toggle .theme-toggle-cutout {
-  transition: transform 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) !important;
+/* ===== Temamenyn ===== */
+
+.theme-picker {
+  position: relative;
 }
 
-.theme-toggle .theme-toggle-rays {
-  transform-box: view-box;
-  transform-origin: 12px 12px;
-  transition:
-    transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1),
-    opacity 0.3s ease !important;
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  width: 230px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+  animation: themeMenuIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-[data-mode='dark'] .theme-toggle-core {
-  r: 8px;
+@keyframes themeMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
 }
 
-[data-mode='dark'] .theme-toggle-cutout {
-  transform: translate(-6px, 3px);
+.theme-menu-title {
+  margin: 0;
+  padding: 6px 10px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-[data-mode='dark'] .theme-toggle-rays {
-  opacity: 0;
-  transform: rotate(-60deg) scale(0.4);
+.theme-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-menu-item:hover,
+.theme-menu-item:focus-visible {
+  outline: none;
+  background: var(--surface-hover);
+}
+
+.theme-menu-item[aria-checked='true'] {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.theme-menu-label {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.theme-menu-label small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.theme-menu-check {
+  color: var(--accent-text);
+}
+
+/* Tre överlappande färgprickar som förhandsvisning */
+.theme-swatch {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.theme-swatch span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.theme-swatch span + span {
+  margin-left: -6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-toggle .theme-toggle-core,
-  .theme-toggle .theme-toggle-cutout,
-  .theme-toggle .theme-toggle-rays {
-    transition: none !important;
+  .theme-menu {
+    animation: none;
   }
 }
