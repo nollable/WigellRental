@@ -1,3 +1,16 @@
+import {
+  ArrowDown,
+  ArrowRight,
+  Cloud,
+  Coffee,
+  Database,
+  GitCommitHorizontal,
+  Globe,
+  Monitor,
+  Package,
+  RefreshCw,
+  Workflow,
+} from 'lucide-react'
 import DevAvatar from '../components/DevAvatar'
 import OpenToWorkPill from '../components/OpenToWorkPill'
 import { devProfile, devLinks, externalLinkProps } from '../data/devProfile'
@@ -5,29 +18,29 @@ import '../styles/UnderHuven.css'
 
 const requestFlow = [
   {
-    icon: '🧑‍💻',
+    icon: Monitor,
     title: 'Besökare',
     text: 'Webbläsare på dator, surfplatta eller mobil.',
   },
   {
-    icon: '☁️',
+    icon: Cloud,
     title: 'Cloudflare Tunnel',
     text: 'HTTPS utåt. Inga öppna portar i routern – Pi:n ringer ut till Cloudflare.',
   },
   {
-    icon: '🌐',
+    icon: Globe,
     title: 'nginx',
     text: 'Serverar den byggda React/Vite-appen och proxar /api vidare till backend.',
     onPi: true,
   },
   {
-    icon: '☕',
+    icon: Coffee,
     title: 'Spring Boot',
     text: 'REST-API med affärslogik, inloggning och bokningar.',
     onPi: true,
   },
   {
-    icon: '🐬',
+    icon: Database,
     title: 'MySQL 8',
     text: 'Bilar, användare och bokningar. Data i en Docker-volym.',
     onPi: true,
@@ -37,29 +50,46 @@ const requestFlow = [
 // href är valfritt: finns det renderas noden som en länk
 const deployFlow = [
   {
-    icon: '📝',
+    icon: GitCommitHorizontal,
     title: 'git push',
     text: 'Kod pushas till main på GitHub.',
     href: 'https://github.com/nollable/WigellRental',
   },
   {
-    icon: '⚙️',
+    icon: Workflow,
     title: 'GitHub Actions',
     text: 'CI bygger multi-arch-images (amd64 + arm64) för frontend och backend.',
     href: 'https://github.com/nollable/WigellRental/actions',
   },
   {
-    icon: '📦',
+    icon: Package,
     title: 'ghcr.io',
     text: 'Färdiga images pushas till GitHub Container Registry.',
     href: 'https://github.com/nollable?tab=packages&repo_name=WigellRental',
   },
   {
-    icon: '🐳',
+    icon: RefreshCw,
     title: 'Watchtower',
     text: 'CD: bevakar registryt, drar nya images och startar om containrarna.',
   },
 ]
+
+// Grupperna under "Stacken". Versionerna följer package.json och pom.xml.
+const stack = [
+  { label: 'Frontend', items: ['React 19', 'Vite 7', 'React Router 7'] },
+  { label: 'Webbserver', items: ['nginx'] },
+  { label: 'Backend', items: ['Java 21', 'Spring Boot 3.4'] },
+  { label: 'Databas', items: ['MySQL 8'] },
+  { label: 'Drift', items: ['Docker Compose', 'Raspberry Pi 5 (ARM64)'] },
+  { label: 'CI/CD', items: ['GitHub Actions', 'ghcr.io', 'Watchtower'] },
+  { label: 'Exponering', items: ['Cloudflare Tunnel'] },
+]
+
+// Samma storlek och linjetjocklek som menyns ikoner (Icons.jsx)
+const iconProps = { size: 20, strokeWidth: 1.8, 'aria-hidden': true }
+
+// Pilarna mellan stegen är större och tjockare så att de syns tydligt
+const arrowProps = { size: 26, strokeWidth: 2.4 }
 
 // Länkarna i "Vem har byggt det här?". Lägg till fler i devLinks (data/devProfile.js).
 const aboutLinks = [devLinks.repo, devLinks.github, devLinks.linkedin]
@@ -69,10 +99,11 @@ function Flow({ steps }) {
     <div className="flow">
       {steps.map((step, i) => {
         const className = `flow-node${step.onPi ? ' flow-node-pi' : ''}`
+        const StepIcon = step.icon
         const content = (
           <>
-            <span className="flow-icon" aria-hidden="true">
-              {step.icon}
+            <span className="flow-icon">
+              <StepIcon {...iconProps} />
             </span>
             <strong>{step.title}</strong>
             <p>{step.text}</p>
@@ -81,7 +112,13 @@ function Flow({ steps }) {
 
         return (
           <div className="flow-step" key={step.title}>
-            {i > 0 && <span className="flow-arrow" aria-hidden="true" />}
+            {/* Båda pilarna renderas, CSS visar rätt en vid 1024px */}
+            {i > 0 && (
+              <span className="flow-arrow" aria-hidden="true">
+                <ArrowRight className="flow-arrow-right" {...arrowProps} />
+                <ArrowDown className="flow-arrow-down" {...arrowProps} />
+              </span>
+            )}
             {step.href ? (
               <a
                 className={`${className} flow-node-link`}
@@ -153,56 +190,51 @@ export default function UnderHuven() {
       <Flow steps={deployFlow} />
 
       <h2>Stacken</h2>
-      <ul className="uh-stack">
-        <li>
-          <strong>Frontend:</strong> React 19 + Vite, React Router
-        </li>
-        <li>
-          <strong>Webbserver:</strong> nginx (statiska filer + reverse proxy för
-          /api)
-        </li>
-        <li>
-          <strong>Backend:</strong> Spring Boot (Java)
-        </li>
-        <li>
-          <strong>Databas:</strong> MySQL 8
-        </li>
-        <li>
-          <strong>Drift:</strong> Docker Compose på Raspberry Pi (ARM64)
-        </li>
-        <li>
-          <strong>CI/CD:</strong> GitHub Actions → ghcr.io → Watchtower
-        </li>
-        <li>
-          <strong>Exponering:</strong> Cloudflare Tunnel
-        </li>
-      </ul>
+      <dl className="uh-stack">
+        {stack.map(group => (
+          <div className="uh-stack-group" key={group.label}>
+            <dt>{group.label}</dt>
+            <dd>
+              <ul className="uh-chips">
+                {group.items.map(item => (
+                  <li className="uh-chip" key={item}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       <h2 id="om-mig">Vem har byggt det här?</h2>
       <section className="uh-about" aria-labelledby="om-mig">
-        <p>
-          Jag heter Andreas och är systemutvecklare med Java/Spring Boot och
-          C#/.NET som huvudspår, och jag har också byggt frontend i React.
-          Tidigare arbetade jag som automations- och robotingenjör och
-          programmerade PLC-system och industrirobotar.
-        </p>
-        <p>
-          Den här Raspberry Pi:n är min lekplats för Docker, CI/CD och nätverk,
-          och nästa steg är att flytta allt till Kubernetes (k3s). Hemma kör jag
-          också Home Assistant, där jag har automatiserat belysning, klimat och
-          larm med sensorer, kameror och egenprogrammerade 3D-printade lampor.
-          Allt når jag säkert utifrån via Tailscale, där en egen nod hemma
-          fungerar som subnet router in till nätverket.
-        </p>
-        <ul className="uh-links">
-          {aboutLinks.map(link => (
-            <li key={link.label}>
-              <a className="uh-link" href={link.href} {...externalLinkProps}>
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <DevAvatar size="lg" />
+        <div className="uh-about-body">
+          <p>
+            Jag heter Andreas och är systemutvecklare med Java/Spring Boot och
+            C#/.NET som huvudspår, och jag har också byggt frontend i React.
+            Tidigare arbetade jag som automations- och robotingenjör och
+            programmerade PLC-system och industrirobotar.
+          </p>
+          <p>
+            Den här Raspberry Pi:n är min lekplats för Docker, CI/CD och nätverk,
+            och nästa steg är att flytta allt till Kubernetes (k3s). Hemma kör jag
+            också Home Assistant, där jag har automatiserat belysning, klimat och
+            larm med sensorer, kameror och egenprogrammerade 3D-printade lampor.
+            Allt når jag säkert utifrån via Tailscale, där en egen nod hemma
+            fungerar som subnet router in till nätverket.
+          </p>
+          <ul className="uh-links">
+            {aboutLinks.map(link => (
+              <li key={link.label}>
+                <a className="uh-link" href={link.href} {...externalLinkProps}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </div>
   )
