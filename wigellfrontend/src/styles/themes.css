@@ -1,0 +1,334 @@
+/* ===========================================
+   EXTRA TEMAN
+   Ljust (:root) och mörkt (nattasfalt) ligger i index.css.
+   Ljusa teman ärver allt från :root och skriver bara över det som
+   skiljer sig. Mörka teman definierar alla tokens själva.
+   Listan som väljaren visar finns i src/themes.js.
+   =========================================== */
+
+/* ===== Claude: varm grafit + terrakotta ===== */
+[data-theme='claude'] {
+  --bg: #1f1e1d;
+  --bg-app: #1f1e1d;
+  --bg-chrome: #1f1e1d;
+  --bg-content: #262624;
+  --surface: #30302e;
+  --surface-hover: #3a3a37;
+  --surface-muted: #292927;
+  --surface-muted-hover: #353532;
+  --input-bg: #262624;
+  --row-odd: #2c2c2a;
+  --row-hover: #3a3833;
+
+  --text: #faf9f5;
+  --text-strong: #ffffff;
+  --text-secondary: #c2c0b6;
+  --text-label: #d6d4cc;
+  --text-muted: #8a887f;
+  --nav-text: #c2c0b6;
+
+  --border: #3a3a37;
+  --border-soft: #34332f;
+  --border-input: #4a4945;
+  --border-input-soft: #45443f;
+  --border-btn: #4a4945;
+  --border-btn-hover: #6b6a64;
+
+  --accent: #c96442;
+  --accent-hover: #d97757;
+  --accent-text: #e08a6d;
+  --accent-ring: rgba(217, 119, 87, 0.3);
+  --on-accent: #ffffff;
+  --link: #e08a6d;
+  --link-hover: #ecab92;
+
+  --overlay: rgba(0, 0, 0, 0.6);
+  --danger: #f28b82;
+  --status-active-bg: rgba(76, 175, 120, 0.15);
+  --status-active-text: #8fd6ad;
+  --status-active-border: rgba(76, 175, 120, 0.4);
+  --status-ended-bg: rgba(220, 90, 90, 0.15);
+  --status-ended-text: #f0a3a3;
+  --status-ended-border: rgba(220, 90, 90, 0.4);
+  --info-bg: rgba(217, 119, 87, 0.08);
+  --info-border: rgba(217, 119, 87, 0.35);
+  --promo-hint: #e0a84a;
+  --promo-code-bg: rgba(240, 160, 40, 0.08);
+  --pi-border: #48bb78;
+  --pi-bg: rgba(26, 197, 26, 0.12);
+
+  --frame: #1b1a19;
+  --canvas: #242322;
+  --nav-active-bg: rgba(217, 119, 87, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --skeleton: #33322f;
+}
+
+[data-theme='claude'] ::selection {
+  background: rgba(217, 119, 87, 0.35);
+}
+
+/* ===== Färgglad: ljust, lavendel + violett/magenta ===== */
+[data-theme='colorful'] {
+  --bg: #fdfbff;
+  --bg-app: #f6f1ff;
+  --bg-content: #fbf8ff;
+  --surface-hover: #f5efff;
+  --surface-muted: #f4effd;
+  --surface-muted-hover: #ebe2fb;
+  --row-odd: #fbf8ff;
+  --row-hover: #f3ecff;
+
+  --text: #2a2140;
+  --text-strong: #150d2b;
+  --text-secondary: #4c4266;
+  --text-label: #3a3052;
+  --text-muted: #857a9e;
+  --nav-text: #3a3052;
+
+  --border: #e6dcf7;
+  --border-soft: #efe8fa;
+  --border-input: #d3c5ee;
+  --border-input-soft: #e0d5f3;
+  --border-btn: #d3c5ee;
+  --border-btn-hover: #a996d1;
+
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-text: #7c3aed;
+  --accent-ring: rgba(124, 58, 237, 0.22);
+  --link: #c026d3;
+  --link-hover: #a21caf;
+
+  --info-bg: #f6f0ff;
+  --info-border: #dcc9fb;
+
+  --frame: #f1eaff;
+  --canvas: #fcfaff;
+  --nav-active-bg: rgba(124, 58, 237, 0.1);
+  --shadow-sm: 0 1px 2px rgba(76, 29, 149, 0.08);
+  --shadow-md: 0 8px 24px rgba(76, 29, 149, 0.1);
+  --shadow-lg: 0 20px 48px rgba(76, 29, 149, 0.2);
+  --skeleton: #eee7fb;
+}
+
+[data-theme='colorful'] ::selection {
+  background: rgba(219, 39, 119, 0.25);
+}
+
+/* ===== Synthwave: djuplila + neonrosa och cyan ===== */
+[data-theme='synthwave'] {
+  --bg: #1a1029;
+  --bg-app: #1a1029;
+  --bg-chrome: #1a1029;
+  --bg-content: #1f1432;
+  --surface: #271a3d;
+  --surface-hover: #322250;
+  --surface-muted: #211636;
+  --surface-muted-hover: #2c1e47;
+  --input-bg: #1d1230;
+  --row-odd: #22173a;
+  --row-hover: #33214f;
+
+  --text: #f3eaff;
+  --text-strong: #ffffff;
+  --text-secondary: #c9b6e8;
+  --text-label: #ddd0f2;
+  --text-muted: #9583b6;
+  --nav-text: #c9b6e8;
+
+  --border: #3a2a57;
+  --border-soft: #30224a;
+  --border-input: #4e3a72;
+  --border-input-soft: #463468;
+  --border-btn: #4e3a72;
+  --border-btn-hover: #7a5fae;
+
+  --accent: #e8288a;
+  --accent-hover: #ff4fa5;
+  --accent-text: #ff7ac0;
+  --accent-ring: rgba(255, 46, 151, 0.35);
+  --on-accent: #ffffff;
+  --link: #2de2e6;
+  --link-hover: #8ff3f5;
+
+  --overlay: rgba(10, 4, 20, 0.7);
+  --danger: #ff8a9a;
+  --status-active-bg: rgba(45, 226, 230, 0.12);
+  --status-active-text: #8ff3f5;
+  --status-active-border: rgba(45, 226, 230, 0.4);
+  --status-ended-bg: rgba(255, 90, 120, 0.15);
+  --status-ended-text: #ffa3b5;
+  --status-ended-border: rgba(255, 90, 120, 0.4);
+  --info-bg: rgba(45, 226, 230, 0.08);
+  --info-border: rgba(45, 226, 230, 0.35);
+  --promo-hint: #ffd166;
+  --promo-code-bg: rgba(255, 209, 102, 0.08);
+  --pi-border: #48bb78;
+  --pi-bg: rgba(26, 197, 26, 0.12);
+
+  --frame: #140c20;
+  --canvas: #1d1230;
+  --nav-active-bg: rgba(255, 46, 151, 0.16);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.6);
+  --skeleton: #2f2147;
+}
+
+[data-theme='synthwave'] ::selection {
+  background: rgba(255, 46, 151, 0.4);
+}
+
+/* Gradient på primärknappar i de färgstarka temana */
+[data-theme='colorful'] .btn-primary,
+[data-theme='synthwave'] .btn-primary {
+  background-image: linear-gradient(135deg, var(--accent), var(--gradient-end));
+  border-color: transparent;
+}
+
+[data-theme='colorful'] .btn-primary:hover:not(:disabled),
+[data-theme='synthwave'] .btn-primary:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, var(--accent-hover), var(--gradient-end));
+  border-color: transparent;
+}
+
+[data-theme='colorful'] {
+  --gradient-end: #db2777;
+}
+
+[data-theme='synthwave'] {
+  --gradient-end: #8b5cf6;
+}
+
+/* ===== Skog: mörk mossa + ljusgrönt ===== */
+[data-theme='forest'] {
+  --bg: #0f1712;
+  --bg-app: #0f1712;
+  --bg-chrome: #0f1712;
+  --bg-content: #131d17;
+  --surface: #1a261e;
+  --surface-hover: #223127;
+  --surface-muted: #16211a;
+  --surface-muted-hover: #1e2b23;
+  --input-bg: #121b15;
+  --row-odd: #17221b;
+  --row-hover: #213226;
+
+  --text: #e4efe6;
+  --text-strong: #ffffff;
+  --text-secondary: #a9bdae;
+  --text-label: #c6d6ca;
+  --text-muted: #7a8f80;
+  --nav-text: #a9bdae;
+
+  --border: #26362b;
+  --border-soft: #203026;
+  --border-input: #364a3c;
+  --border-input-soft: #304336;
+  --border-btn: #364a3c;
+  --border-btn-hover: #557560;
+
+  --accent: #2b8f52;
+  --accent-hover: #34a560;
+  --accent-text: #7fd69c;
+  --accent-ring: rgba(63, 181, 107, 0.35);
+  --on-accent: #ffffff;
+  --link: #7fd69c;
+  --link-hover: #a8e6bd;
+
+  --overlay: rgba(2, 8, 4, 0.65);
+  --danger: #f28b82;
+  --status-active-bg: rgba(76, 175, 120, 0.15);
+  --status-active-text: #8fd6ad;
+  --status-active-border: rgba(76, 175, 120, 0.4);
+  --status-ended-bg: rgba(220, 90, 90, 0.15);
+  --status-ended-text: #f0a3a3;
+  --status-ended-border: rgba(220, 90, 90, 0.4);
+  --info-bg: rgba(63, 181, 107, 0.1);
+  --info-border: rgba(63, 181, 107, 0.35);
+  --promo-hint: #e0c04a;
+  --promo-code-bg: rgba(224, 192, 74, 0.08);
+  /* Limegrön så att Pi-markeringen syns mot den gröna bakgrunden */
+  --pi-border: #b5e35d;
+  --pi-bg: rgba(181, 227, 93, 0.12);
+
+  --frame: #0b120e;
+  --canvas: #111a14;
+  --nav-active-bg: rgba(63, 181, 107, 0.16);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+  --skeleton: #22302a;
+}
+
+[data-theme='forest'] ::selection {
+  background: rgba(63, 181, 107, 0.4);
+}
+
+/* ===== Hög kontrast: svart/vitt + gul accent ===== */
+[data-theme='contrast'] {
+  --bg: #000000;
+  --bg-app: #000000;
+  --bg-chrome: #000000;
+  --bg-content: #000000;
+  --surface: #0d0d0d;
+  --surface-hover: #1f1f1f;
+  --surface-muted: #0a0a0a;
+  --surface-muted-hover: #1a1a1a;
+  --input-bg: #000000;
+  --row-odd: #0d0d0d;
+  --row-hover: #262626;
+
+  --text: #ffffff;
+  --text-strong: #ffffff;
+  --text-secondary: #f0f0f0;
+  --text-label: #ffffff;
+  --text-muted: #c8c8c8;
+  --nav-text: #ffffff;
+
+  --border: #8a8a8a;
+  --border-soft: #5c5c5c;
+  --border-input: #c8c8c8;
+  --border-input-soft: #a0a0a0;
+  --border-btn: #c8c8c8;
+  --border-btn-hover: #ffffff;
+
+  --accent: #ffd400;
+  --accent-hover: #ffe14d;
+  --accent-text: #ffd400;
+  --accent-ring: rgba(255, 212, 0, 0.6);
+  --on-accent: #000000;
+  --link: #ffd400;
+  --link-hover: #ffe97a;
+
+  --overlay: rgba(0, 0, 0, 0.8);
+  --danger: #ff6b6b;
+  --status-active-bg: #00331a;
+  --status-active-text: #7dffb0;
+  --status-active-border: #7dffb0;
+  --status-ended-bg: #3a0000;
+  --status-ended-text: #ff9c9c;
+  --status-ended-border: #ff9c9c;
+  --info-bg: #1a1600;
+  --info-border: #ffd400;
+  --promo-hint: #ffd400;
+  --promo-code-bg: #1a1600;
+  --pi-border: #7dffb0;
+  --pi-bg: #00331a;
+
+  --frame: #000000;
+  --canvas: #000000;
+  --nav-active-bg: rgba(255, 212, 0, 0.2);
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 1px #5c5c5c;
+  --shadow-lg: 0 0 0 1px #8a8a8a;
+  --skeleton: #2a2a2a;
+}
+
+[data-theme='contrast'] ::selection {
+  background: #ffd400;
+  color: #000000;
+}
