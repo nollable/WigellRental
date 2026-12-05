@@ -181,11 +181,18 @@ export default function UnderHuven() {
       <h2 id="om-mig">Vem har byggt det här?</h2>
       <section className="uh-about" aria-labelledby="om-mig">
         <p>
-          Jag heter Andreas och är systemutvecklare med fokus på Java och Spring
-          Boot. Tidigare arbetade jag som automations- och robotingenjör och
-          programmerade PLC-system och industrirobotar. Den här Raspberry Pi:n
-          är min lekplats för Docker, CI/CD och nätverk, och nästa steg är att
-          flytta allt till Kubernetes (k3s). Just nu läser jag även C#/.NET.
+          Jag heter Andreas och är systemutvecklare med Java/Spring Boot och
+          C#/.NET som huvudspår, och jag har också byggt frontend i React.
+          Tidigare arbetade jag som automations- och robotingenjör och
+          programmerade PLC-system och industrirobotar.
+        </p>
+        <p>
+          Den här Raspberry Pi:n är min lekplats för Docker, CI/CD och nätverk,
+          och nästa steg är att flytta allt till Kubernetes (k3s). Hemma kör jag
+          också Home Assistant, där jag har automatiserat belysning, klimat och
+          larm med sensorer, kameror och egenprogrammerade 3D-printade lampor.
+          Allt når jag säkert utifrån via Tailscale, där en egen nod hemma
+          fungerar som subnet router in till nätverket.
         </p>
         <ul className="uh-links">
           {aboutLinks.map(link => (

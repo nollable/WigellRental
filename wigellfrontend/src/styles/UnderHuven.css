@@ -189,6 +189,10 @@
   line-height: 1.7;
 }
 
+.uh-about p + p {
+  margin-top: 12px;
+}
+
 .uh-links {
   display: flex;
   flex-wrap: wrap;

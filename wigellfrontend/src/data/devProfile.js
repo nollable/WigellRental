@@ -4,7 +4,7 @@ export const devProfile = {
   name: 'Andreas',
   initial: 'A',
   title: 'Systemutvecklare',
-  fullTitle: 'Systemutvecklare, Java & Spring Boot',
+  fullTitle: 'Systemutvecklare, Java & C#/.NET',
   cta: 'Söker roll som backend- eller DevOps-utvecklare i Stockholm. Hör gärna av dig!',
 }
 
