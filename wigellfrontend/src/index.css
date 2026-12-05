@@ -58,8 +58,8 @@
   --info-border: #c9dcff;
   --promo-hint: #b7791f;
   --promo-code-bg: #fff8ec;
-  --pi-border: #c51a4a;
-  --pi-bg: #fff6f8;
+  --pi-border: #2f855a;
+  --pi-bg: #f0faf4;
 
   /* Layout: ramen runt appen och "duken" där sidorna ritas */
   --frame: #eef0f4;
@@ -120,8 +120,8 @@
   --info-border: rgba(217, 119, 87, 0.35);
   --promo-hint: #e0a84a;
   --promo-code-bg: rgba(240, 160, 40, 0.08);
-  --pi-border: #e0457a;
-  --pi-bg: rgba(197, 26, 74, 0.12);
+  --pi-border: #64e045;
+  --pi-bg: rgba(26, 197, 26, 0.12);
 
   --frame: #1b1a19;
   --canvas: #242322;

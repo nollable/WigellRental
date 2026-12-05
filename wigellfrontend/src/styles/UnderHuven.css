@@ -38,7 +38,7 @@
 }
 
 .flow-node-pi {
-  border: 2px solid var(--pi-border); /* hallon-röd för Raspberry Pi */
+  border: 2px solid var(--pi-border); /* grön för Raspberry Pi */
   background: var(--pi-bg);
 }
 
