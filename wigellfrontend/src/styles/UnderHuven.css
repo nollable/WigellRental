@@ -12,6 +12,60 @@
   margin-top: 36px;
 }
 
+/* ===== PRESENTATIONSKORT ===== */
+/* Kompakt kort direkt under rubriken, samma kortstil som .flow-node */
+.uh-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  max-width: 1100px;
+  box-sizing: border-box;
+  margin: 4px 0 20px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.uh-hero-text {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.uh-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.uh-hero-name {
+  font-size: 18px;
+}
+
+.uh-hero-title,
+.uh-hero-cta {
+  margin: 2px 0 0;
+  line-height: 1.5;
+}
+
+.uh-hero-title {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.uh-hero-cta {
+  font-size: 15px;
+}
+
+.uh-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* ===== FLÖDESDIAGRAM ===== */
 .flow {
   display: flex;
@@ -200,6 +254,29 @@
 
   .uh-about {
     padding: 14px 14px;
+  }
+
+  /* Presentationskortet: avatar + text på första raden, knappar på andra */
+  .uh-hero {
+    padding: 14px;
+    gap: 12px 14px;
+  }
+
+  .uh-hero .uh-avatar {
+    --uh-avatar-size: 44px;
+    align-self: flex-start;
+  }
+
+  .uh-hero-text {
+    flex-basis: 0;
+  }
+
+  .uh-hero-actions {
+    flex-basis: 100%;
+  }
+
+  .uh-hero-actions .btn {
+    flex: 1 1 0;
   }
 
   /* Chipsen fyller raden, två per rad, och radbryter */

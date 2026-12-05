@@ -1,0 +1,152 @@
+/* ===========================================
+   UTVECKLARPROFIL
+   Avatar, "Öppen för jobb"-pill och kontaktkortet i sidopanelen.
+   Används av Under huven och MainLayout.
+   =========================================== */
+
+/* ===== AVATAR ===== */
+.uh-avatar {
+  --uh-avatar-size: 56px;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: var(--uh-avatar-size);
+  height: var(--uh-avatar-size);
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: var(--on-accent);
+  font-size: calc(var(--uh-avatar-size) * 0.42);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.uh-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uh-avatar-lg {
+  --uh-avatar-size: 80px;
+}
+
+/* ===== ÖPPEN FÖR JOBB ===== */
+.uh-open-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--status-active-border);
+  border-radius: 999px;
+  background: var(--status-active-bg);
+  color: var(--status-active-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.uh-open-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ===== KONTAKTKORT I SIDOPANELEN ===== */
+/* Samma kortstil som .promo-card */
+.uh-contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+  padding: 22px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.uh-contact-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.uh-contact-name {
+  font-size: 18px;
+}
+
+.uh-contact-title {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.uh-contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Knapparna fyller bredden och får radbryta ("Källkoden för den här sidan") */
+.uh-contact-links .btn {
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 10px 14px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+/* ===== ≤ 1200px: panelen ligger under innehållet, kortet blir liggande ===== */
+@media (max-width: 1200px) {
+  .uh-contact-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 20px;
+    margin-top: 0;
+    text-align: left;
+  }
+
+  .uh-contact-info {
+    align-items: flex-start;
+  }
+
+  .uh-contact-links {
+    flex: 1 1 320px;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .uh-contact-links li {
+    flex: 1 1 140px;
+  }
+}
+
+/* ===== MOBIL (≤ 640px) ===== */
+@media (max-width: 640px) {
+  .uh-avatar-lg {
+    --uh-avatar-size: 64px;
+  }
+
+  .uh-contact-card {
+    padding: 16px 14px;
+  }
+
+  .uh-contact-links {
+    flex-basis: 100%;
+  }
+}

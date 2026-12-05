@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Navigation from '../components/Navigation'
 import Promos from '../components/Promos'
+import DevContactCard from '../components/DevContactCard'
 import KonamiCar from '../components/KonamiCar'
 import ThemeToggle from '../components/ThemeToggle'
 import AccountMenu from '../components/AccountMenu'
@@ -11,6 +12,10 @@ import '../styles/Responsive.css'
 
 export default function MainLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // På Under huven byts kampanjkorten mot ett kontaktkort
+  const { pathname } = useLocation()
+  const showContactCard = pathname === '/under-huven'
 
   // Sidomenyn på dator/padda kan fällas in. Valet sparas mellan besök.
   const [navCollapsed, setNavCollapsed] = useState(
@@ -84,8 +89,11 @@ export default function MainLayout({ children }) {
 
       <KonamiCar />
 
-      <aside className="layout-promo promo-fade" aria-label="Erbjudanden">
-        <Promos />
+      <aside
+        className="layout-promo promo-fade"
+        aria-label={showContactCard ? 'Kontakt' : 'Erbjudanden'}
+      >
+        {showContactCard ? <DevContactCard /> : <Promos />}
       </aside>
     </div>
   )

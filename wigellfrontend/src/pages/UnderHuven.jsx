@@ -1,3 +1,6 @@
+import DevAvatar from '../components/DevAvatar'
+import OpenToWorkPill from '../components/OpenToWorkPill'
+import { devProfile, devLinks, externalLinkProps } from '../data/devProfile'
 import '../styles/UnderHuven.css'
 
 const requestFlow = [
@@ -58,18 +61,8 @@ const deployFlow = [
   },
 ]
 
-// Länkarna i "Vem har byggt det här?". Lägg till fler här, t.ex. portfolio-sidan.
-const aboutLinks = [
-  {
-    label: 'Källkoden för den här sidan',
-    href: 'https://github.com/nollable/WigellRental',
-  },
-  { label: 'Min GitHub', href: 'https://github.com/nollable' },
-  // TODO: fyll i LinkedIn-URL
-  { label: 'LinkedIn', href: 'TODO_LINKEDIN_URL' },
-]
-
-const externalLinkProps = { target: '_blank', rel: 'noopener noreferrer' }
+// Länkarna i "Vem har byggt det här?". Lägg till fler i devLinks (data/devProfile.js).
+const aboutLinks = [devLinks.repo, devLinks.github, devLinks.linkedin]
 
 function Flow({ steps }) {
   return (
@@ -111,6 +104,35 @@ export default function UnderHuven() {
   return (
     <div className="page-fade under-huven">
       <h1>Under huven</h1>
+
+      <section className="uh-hero" aria-label="Om utvecklaren">
+        <DevAvatar />
+        <div className="uh-hero-text">
+          <div className="uh-hero-head">
+            <strong className="uh-hero-name">{devProfile.name}</strong>
+            <OpenToWorkPill />
+          </div>
+          <p className="uh-hero-title">{devProfile.fullTitle}</p>
+          <p className="uh-hero-cta">{devProfile.cta}</p>
+        </div>
+        <div className="uh-hero-actions">
+          <a
+            className="btn btn-primary"
+            href={devLinks.linkedin.href}
+            {...externalLinkProps}
+          >
+            {devLinks.linkedin.label}
+          </a>
+          <a
+            className="btn btn-ghost"
+            href={devLinks.github.href}
+            {...externalLinkProps}
+          >
+            {devLinks.github.label}
+          </a>
+        </div>
+      </section>
+
       <p className="uh-intro">
         WigellRentals körs inte i något stort moln, utan på en Raspberry Pi
         (ARM64) hemma. Allt startas med Docker Compose, en container var för
@@ -166,7 +188,7 @@ export default function UnderHuven() {
           flytta allt till Kubernetes (k3s). Just nu läser jag även C#/.NET.
         </p>
         <ul className="uh-links">
-          {aboutLinks.map((link) => (
+          {aboutLinks.map(link => (
             <li key={link.label}>
               <a className="uh-link" href={link.href} {...externalLinkProps}>
                 {link.label}
