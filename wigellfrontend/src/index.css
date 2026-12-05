@@ -1,8 +1,10 @@
 /* ===========================================
    FÄRGTOKENS
-   Ljust tema är standard. Mörkt tema ("nattasfalt":
-   kall blågrå bas + samma blå accent som ljust tema) aktiveras via data-theme="dark" på <html>,
-   som sätts av scriptet i index.html och av ThemeToggle.
+   Ljust tema är standard (:root). Övriga teman aktiveras via
+   data-theme="<id>" på <html>, och data-mode="light|dark" anger om
+   temat är ljust eller mörkt. Båda sätts av scriptet i index.html och
+   av ThemeToggle. Mörkt tema ("nattasfalt": kall blågrå bas + samma
+   blå accent som ljust tema) ligger här, resten i styles/themes.css.
    =========================================== */
 :root {
   color-scheme: light;
@@ -71,9 +73,13 @@
   --skeleton: #e9ebef;
 }
 
-[data-theme='dark'] {
+/* Läget (ljust/mörkt) styrs separat från paletten, så att alla mörka
+   teman får mörka scrollbars, formulärkontroller m.m. */
+[data-mode='dark'] {
   color-scheme: dark;
+}
 
+[data-theme='dark'] {
   --bg: #11151c;
   --bg-app: #11151c;
   --bg-chrome: #11151c;

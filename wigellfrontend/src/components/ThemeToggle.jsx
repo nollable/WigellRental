@@ -10,6 +10,7 @@ function applyTheme(theme) {
   // Tillfällig klass som tonar över alla färger mjukt
   root.classList.add('theme-transition')
   root.dataset.theme = theme
+  root.dataset.mode = theme
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', THEME_COLORS[theme])

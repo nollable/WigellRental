@@ -48,15 +48,15 @@
     opacity 0.3s ease !important;
 }
 
-[data-theme='dark'] .theme-toggle-core {
+[data-mode='dark'] .theme-toggle-core {
   r: 8px;
 }
 
-[data-theme='dark'] .theme-toggle-cutout {
+[data-mode='dark'] .theme-toggle-cutout {
   transform: translate(-6px, 3px);
 }
 
-[data-theme='dark'] .theme-toggle-rays {
+[data-mode='dark'] .theme-toggle-rays {
   opacity: 0;
   transform: rotate(-60deg) scale(0.4);
 }
