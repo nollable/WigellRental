@@ -5,7 +5,7 @@ export const devProfile = {
   initial: 'A',
   title: 'Systemutvecklare',
   fullTitle: 'Systemutvecklare, Java & C#/.NET',
-  cta: 'Söker roll som backend- eller DevOps-utvecklare i Stockholm. Hör gärna av dig!',
+  cta: 'Söker roll inom backend, fullstack, frontend eller DevOps/infra i Stockholm. Hör gärna av dig!',
 }
 
 export const devLinks = {
