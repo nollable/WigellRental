@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.s1{stop-color:#5b93ff}.s2{stop-color:#2f63d4}.bg{fill:#2f63d4}@media (prefers-color-scheme: dark){.s1{stop-color:#e08a6d}.s2{stop-color:#b8553a}.bg{fill:#b8553a}}</style><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.s1{stop-color:#5b93ff}.s2{stop-color:#2f63d4}.bg{fill:#2f63d4}@media (prefers-color-scheme: dark){.s1{stop-color:#7fa6ff}.s2{stop-color:#3a7afe}.bg{fill:#3a7afe}}</style><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
 <rect width="64" height="64" rx="16" fill="url(#g)"/>
 <rect x="13" y="42" width="9" height="9" rx="2.5" fill="#fff"/>
 <rect x="42" y="42" width="9" height="9" rx="2.5" fill="#fff"/>

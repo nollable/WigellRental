@@ -10,16 +10,24 @@
       // Sätt tema innan sidan ritas, annars blixtrar den vit i mörkt läge
       ;(function () {
         try {
+          // 'theme' = valt tema-id, 'themeMeta' = { mode, color } (se src/themes.js).
+          // Gamla sparade värden ('light'/'dark' utan meta) fungerar också.
           var theme = localStorage.getItem('theme')
-          if (theme !== 'light' && theme !== 'dark') {
+          var meta = JSON.parse(localStorage.getItem('themeMeta') || 'null')
+          if (!meta && (theme === 'light' || theme === 'dark')) {
+            meta = { mode: theme, color: theme === 'dark' ? '#11151c' : '#ffffff' }
+          }
+          if (!theme || !meta) {
             theme = matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light'
+            meta = { mode: theme, color: theme === 'dark' ? '#11151c' : '#ffffff' }
           }
           document.documentElement.dataset.theme = theme
+          document.documentElement.dataset.mode = meta.mode
           document
             .querySelector('meta[name="theme-color"]')
-            .setAttribute('content', theme === 'dark' ? '#1f1e1d' : '#ffffff')
+            .setAttribute('content', meta.color)
         } catch {
           // localStorage kan vara blockerat, då blir det ljust tema
         }

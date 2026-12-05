@@ -71,7 +71,7 @@
   mix-blend-mode: multiply;
 }
 
-[data-theme='dark'] .brand img {
+[data-mode='dark'] .brand img {
   filter: invert(1);
   mix-blend-mode: screen;
 }
