@@ -95,6 +95,72 @@
   padding-left: 20px;
 }
 
+/* Flödesnoder med href: samma kort, men klickbara med diskret hover */
+.flow-node-link {
+  display: block;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.flow-node-link:hover,
+.flow-node-link:focus-visible {
+  color: inherit;
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  transform: translateY(-2px);
+}
+
+/* ===== OM MIG ===== */
+#om-mig {
+  scroll-margin-top: 16px;
+}
+
+/* Samma kortstil som .flow-node */
+.uh-about {
+  max-width: 760px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.uh-about p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.uh-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.uh-link {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.uh-link:hover,
+.uh-link:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-ring);
+}
+
 /* ===== SURFPLATTA (≤ 1024px): flödet blir vertikalt ===== */
 @media (max-width: 1024px) {
   .flow {
@@ -130,5 +196,19 @@
 
   .flow-node {
     padding: 12px 10px;
+  }
+
+  .uh-about {
+    padding: 14px 14px;
+  }
+
+  /* Chipsen fyller raden, två per rad, och radbryter */
+  .uh-links li {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .uh-link {
+    display: block;
+    text-align: center;
   }
 }

@@ -31,17 +31,25 @@ const requestFlow = [
   },
 ]
 
+// href är valfritt: finns det renderas noden som en länk
 const deployFlow = [
-  { icon: '📝', title: 'git push', text: 'Kod pushas till main på GitHub.' },
+  {
+    icon: '📝',
+    title: 'git push',
+    text: 'Kod pushas till main på GitHub.',
+    href: 'https://github.com/nollable/WigellRental',
+  },
   {
     icon: '⚙️',
     title: 'GitHub Actions',
     text: 'CI bygger multi-arch-images (amd64 + arm64) för frontend och backend.',
+    href: 'https://github.com/nollable/WigellRental/actions',
   },
   {
     icon: '📦',
     title: 'ghcr.io',
     text: 'Färdiga images pushas till GitHub Container Registry.',
+    href: 'https://github.com/nollable?tab=packages&repo_name=WigellRental',
   },
   {
     icon: '🐳',
@@ -50,21 +58,51 @@ const deployFlow = [
   },
 ]
 
+// Länkarna i "Vem har byggt det här?". Lägg till fler här, t.ex. portfolio-sidan.
+const aboutLinks = [
+  {
+    label: 'Källkoden för den här sidan',
+    href: 'https://github.com/nollable/WigellRental',
+  },
+  { label: 'Min GitHub', href: 'https://github.com/nollable' },
+  // TODO: fyll i LinkedIn-URL
+  { label: 'LinkedIn', href: 'TODO_LINKEDIN_URL' },
+]
+
+const externalLinkProps = { target: '_blank', rel: 'noopener noreferrer' }
+
 function Flow({ steps }) {
   return (
     <div className="flow">
-      {steps.map((step, i) => (
-        <div className="flow-step" key={step.title}>
-          {i > 0 && <span className="flow-arrow" aria-hidden="true" />}
-          <div className={`flow-node${step.onPi ? ' flow-node-pi' : ''}`}>
+      {steps.map((step, i) => {
+        const className = `flow-node${step.onPi ? ' flow-node-pi' : ''}`
+        const content = (
+          <>
             <span className="flow-icon" aria-hidden="true">
               {step.icon}
             </span>
             <strong>{step.title}</strong>
             <p>{step.text}</p>
+          </>
+        )
+
+        return (
+          <div className="flow-step" key={step.title}>
+            {i > 0 && <span className="flow-arrow" aria-hidden="true" />}
+            {step.href ? (
+              <a
+                className={`${className} flow-node-link`}
+                href={step.href}
+                {...externalLinkProps}
+              >
+                {content}
+              </a>
+            ) : (
+              <div className={className}>{content}</div>
+            )}
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -77,6 +115,9 @@ export default function UnderHuven() {
         WigellRentals körs inte i något stort moln, utan på en Raspberry Pi
         (ARM64) hemma. Allt startas med Docker Compose, en container var för
         nginx/frontend, Spring Boot och MySQL. Så här hänger det ihop:
+      </p>
+      <p className="uh-intro">
+        Byggt och drivet av mig, <a href="#om-mig">mer om mig längst ner</a>.
       </p>
 
       <h2>Vägen för ett anrop</h2>
@@ -114,6 +155,26 @@ export default function UnderHuven() {
           <strong>Exponering:</strong> Cloudflare Tunnel
         </li>
       </ul>
+
+      <h2 id="om-mig">Vem har byggt det här?</h2>
+      <section className="uh-about" aria-labelledby="om-mig">
+        <p>
+          Jag heter Andreas och är systemutvecklare med fokus på Java och Spring
+          Boot. Tidigare arbetade jag som automations- och robotingenjör och
+          programmerade PLC-system och industrirobotar. Den här Raspberry Pi:n
+          är min lekplats för Docker, CI/CD och nätverk, och nästa steg är att
+          flytta allt till Kubernetes (k3s). Just nu läser jag även C#/.NET.
+        </p>
+        <ul className="uh-links">
+          {aboutLinks.map((link) => (
+            <li key={link.label}>
+              <a className="uh-link" href={link.href} {...externalLinkProps}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }
