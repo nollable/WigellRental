@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import '../styles/ThemeToggle.css'
 
 const STORAGE_KEY = 'theme'
-const THEME_COLORS = { light: '#ffffff', dark: '#1f1e1d' }
+const THEME_COLORS = { light: '#ffffff', dark: '#11151c' }
 
 function applyTheme(theme) {
   const root = document.documentElement

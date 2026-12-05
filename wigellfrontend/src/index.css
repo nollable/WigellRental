@@ -1,7 +1,7 @@
 /* ===========================================
    FÄRGTOKENS
-   Ljust tema är standard. Mörkt tema (inspirerat av Claude:
-   varm grafit + terrakotta) aktiveras via data-theme="dark" på <html>,
+   Ljust tema är standard. Mörkt tema ("nattasfalt":
+   kall blågrå bas + samma blå accent som ljust tema) aktiveras via data-theme="dark" på <html>,
    som sätts av scriptet i index.html och av ThemeToggle.
    =========================================== */
 :root {
@@ -74,41 +74,41 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #1f1e1d;
-  --bg-app: #1f1e1d;
-  --bg-chrome: #1f1e1d;
-  --bg-content: #262624;
-  --surface: #30302e;
-  --surface-hover: #3a3a37;
-  --surface-muted: #292927;
-  --surface-muted-hover: #353532;
-  --input-bg: #262624;
-  --row-odd: #2c2c2a;
-  --row-hover: #3a3833;
+  --bg: #11151c;
+  --bg-app: #11151c;
+  --bg-chrome: #11151c;
+  --bg-content: #161b23;
+  --surface: #1c222d;
+  --surface-hover: #252c39;
+  --surface-muted: #181d26;
+  --surface-muted-hover: #212834;
+  --input-bg: #141921;
+  --row-odd: #1a2029;
+  --row-hover: #222b3b;
 
-  --text: #faf9f5;
+  --text: #e6eaf1;
   --text-strong: #ffffff;
-  --text-secondary: #c2c0b6;
-  --text-label: #d6d4cc;
-  --text-muted: #8a887f;
-  --nav-text: #c2c0b6;
+  --text-secondary: #aeb7c6;
+  --text-label: #c9d0db;
+  --text-muted: #7c8698;
+  --nav-text: #aeb7c6;
 
-  --border: #3a3a37;
-  --border-soft: #34332f;
-  --border-input: #4a4945;
-  --border-input-soft: #45443f;
-  --border-btn: #4a4945;
-  --border-btn-hover: #6b6a64;
+  --border: #2a3140;
+  --border-soft: #222936;
+  --border-input: #3a4354;
+  --border-input-soft: #333b4b;
+  --border-btn: #3a4354;
+  --border-btn-hover: #5b6880;
 
-  --accent: #c96442;
-  --accent-hover: #d97757;
-  --accent-text: #e08a6d;
-  --accent-ring: rgba(217, 119, 87, 0.3);
+  --accent: #3a7afe;
+  --accent-hover: #5b8fff;
+  --accent-text: #7fa6ff;
+  --accent-ring: rgba(58, 122, 254, 0.35);
   --on-accent: #ffffff;
-  --link: #e08a6d;
-  --link-hover: #ecab92;
+  --link: #7fa6ff;
+  --link-hover: #a9c3ff;
 
-  --overlay: rgba(0, 0, 0, 0.6);
+  --overlay: rgba(4, 7, 12, 0.65);
   --danger: #f28b82;
   --status-active-bg: rgba(76, 175, 120, 0.15);
   --status-active-text: #8fd6ad;
@@ -116,24 +116,24 @@
   --status-ended-bg: rgba(220, 90, 90, 0.15);
   --status-ended-text: #f0a3a3;
   --status-ended-border: rgba(220, 90, 90, 0.4);
-  --info-bg: rgba(217, 119, 87, 0.08);
-  --info-border: rgba(217, 119, 87, 0.35);
+  --info-bg: rgba(58, 122, 254, 0.1);
+  --info-border: rgba(58, 122, 254, 0.35);
   --promo-hint: #e0a84a;
   --promo-code-bg: rgba(240, 160, 40, 0.08);
-  --pi-border: #64e045;
+  --pi-border: #48bb78;
   --pi-bg: rgba(26, 197, 26, 0.12);
 
-  --frame: #1b1a19;
-  --canvas: #242322;
-  --nav-active-bg: rgba(217, 119, 87, 0.14);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
-  --skeleton: #33322f;
+  --frame: #0c0f14;
+  --canvas: #141921;
+  --nav-active-bg: rgba(58, 122, 254, 0.16);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+  --skeleton: #232a36;
 }
 
 [data-theme='dark'] ::selection {
-  background: rgba(217, 119, 87, 0.35);
+  background: rgba(58, 122, 254, 0.4);
 }
 
 :root {
