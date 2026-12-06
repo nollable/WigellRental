@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   Cloud,
   Coffee,
   Database,
@@ -12,8 +13,12 @@ import {
   Workflow,
 } from 'lucide-react'
 import DevAvatar from '../components/DevAvatar'
-import OpenToWorkPill from '../components/OpenToWorkPill'
-import { devProfile, devLinks, externalLinkProps } from '../data/devProfile'
+import {
+  devFacts,
+  devProfile,
+  devLinks,
+  externalLinkProps,
+} from '../data/devProfile'
 import '../styles/UnderHuven.css'
 
 const requestFlow = [
@@ -94,6 +99,16 @@ const arrowProps = { size: 26, strokeWidth: 2.4 }
 // Länkarna i "Vem har byggt det här?". Lägg till fler i devLinks (data/devProfile.js).
 const aboutLinks = [devLinks.repo, devLinks.github, devLinks.linkedin]
 
+// Understruken textlänk med en liten pil som visar att den öppnas externt
+function ExternalLink({ link }) {
+  return (
+    <a className="uh-link" href={link.href} {...externalLinkProps}>
+      {link.label}
+      <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
+    </a>
+  )
+}
+
 function Flow({ steps }) {
   return (
     <div className="flow">
@@ -142,41 +157,25 @@ export default function UnderHuven() {
     <div className="page-fade under-huven">
       <h1>Under huven</h1>
 
-      <section className="uh-hero" aria-label="Om utvecklaren">
-        <DevAvatar />
-        <div className="uh-hero-text">
-          <div className="uh-hero-head">
-            <strong className="uh-hero-name">{devProfile.name}</strong>
-            <OpenToWorkPill />
-          </div>
-          <p className="uh-hero-title">{devProfile.fullTitle}</p>
-          <p className="uh-hero-cta">{devProfile.cta}</p>
-        </div>
-        <div className="uh-hero-actions">
-          <a
-            className="btn btn-primary"
-            href={devLinks.linkedin.href}
-            {...externalLinkProps}
-          >
-            {devLinks.linkedin.label}
+      <p className="uh-byline">
+        <span>
+          Skolprojekt, byggt och driftat av{' '}
+          <a className="uh-byline-name" href="#om-mig">
+            {devProfile.name}
           </a>
-          <a
-            className="btn btn-ghost"
-            href={devLinks.github.href}
-            {...externalLinkProps}
-          >
-            {devLinks.github.label}
-          </a>
-        </div>
-      </section>
+          , systemutvecklare. {devProfile.seeking} inom backend, fullstack,
+          frontend eller DevOps/infra.
+        </span>
+        <span className="uh-links">
+          <ExternalLink link={devLinks.linkedin} />
+          <ExternalLink link={devLinks.github} />
+        </span>
+      </p>
 
       <p className="uh-intro">
         WigellRentals körs inte i något stort moln, utan på en Raspberry Pi
         (ARM64) hemma. Allt startas med Docker Compose, en container var för
         nginx/frontend, Spring Boot och MySQL. Så här hänger det ihop:
-      </p>
-      <p className="uh-intro">
-        Byggt och drivet av mig, <a href="#om-mig">mer om mig längst ner</a>.
       </p>
 
       <h2>Vägen för ett anrop</h2>
@@ -212,29 +211,40 @@ export default function UnderHuven() {
         <DevAvatar size="lg" />
         <div className="uh-about-body">
           <p>
-            Jag heter Andreas och är systemutvecklare med Java/Spring Boot och
-            C#/.NET som huvudspår, och jag har också byggt frontend i React.
-            Tidigare arbetade jag som automations- och robotingenjör och
-            programmerade PLC-system och industrirobotar.
+            Jag heter Andreas och är systemutvecklare. Mest Java och Spring
+            Boot, numera även C# och .NET, och lite React när det behövs. Innan
+            dess programmerade jag PLC-system och industrirobotar som
+            automations- och robotingenjör, så jag har alltid gillat när kod får
+            saker att hända i verkligheten.
           </p>
           <p>
-            Den här Raspberry Pi:n är min lekplats för Docker, CI/CD och nätverk,
-            och nästa steg är att flytta allt till Kubernetes (k3s). Hemma kör jag
-            också Home Assistant, där jag har automatiserat belysning, klimat och
-            larm med sensorer, kameror och egenprogrammerade 3D-printade lampor.
-            Allt når jag säkert utifrån via Tailscale, där en egen nod hemma
-            fungerar som subnet router in till nätverket.
+            Den här sidan körs på en Raspberry Pi som är min lekplats för
+            Docker, CI/CD och nätverk. Infra och DevOps är det jag tycker är
+            riktigt roligt att pilla med, och något jag gärna vill jobba mer
+            med. Just nu håller jag på att flytta allt till k3s på en Pi till,
+            mest för att se om jag kan.{' '}
+            <span className="uh-aside">(...eller i alla fall försöker)</span>
           </p>
-          <ul className="uh-links">
+          <p>
+            Hemma styr Home Assistant belysning, klimat och larm. Några av
+            lamporna har jag programmerat själv, och en del delar har jag
+            3D-printat. Allt når jag utifrån via Tailscale, och nu testar jag
+            att köra mer AI lokalt, både hemma och i mitt eget arbetsflöde.
+          </p>
+          <p className="uh-links">
             {aboutLinks.map(link => (
-              <li key={link.label}>
-                <a className="uh-link" href={link.href} {...externalLinkProps}>
-                  {link.label}
-                </a>
-              </li>
+              <ExternalLink key={link.label} link={link} />
             ))}
-          </ul>
+          </p>
         </div>
+        <dl className="uh-facts">
+          {devFacts.map(fact => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   )
