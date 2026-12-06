@@ -1,4 +1,4 @@
-# WigellRental
+# kson rental
 
 Biluthyrningsapp (skoluppgift) som självhostas på en Raspberry Pi 5 och nås på `rental.kson.nu`.
 Fokus är infra/DevOps, men backenden håller på att rättas upp så att den följer hur en riktig
@@ -8,8 +8,8 @@ Svara och skriv kommentarer på svenska. Kod, identifierare och commit-ämnen f�
 
 ## Struktur
 
-- `koncernensBackend/carRentalBackend/` Spring Boot 3, Java 21, Maven, MySQL 8 (JPA)
-- `wigellfrontend/` React 19 + Vite, serveras av nginx som också proxar `/api/` till backenden
+- `backend/` Spring Boot 3, Java 21, Maven, MySQL 8 (JPA)
+- `frontend/` React 19 + Vite, serveras av nginx som också proxar `/api/` till backenden
 - `db/init/` schema och seeddata som MySQL-containern läser in vid första start (se Databas nedan)
 - `db/images/cars/` bilbilderna som seeden läser in
 - `docker-compose.yml` produktion på Pi:n (db, backend, frontend, watchtower)
@@ -32,7 +32,7 @@ feature/x --squash--> develop --merge commit--> main --> Pi:n
   Committa gärna i små steg. Bygg inte en ny branch ovanpå en som inte är mergad.
 - När uppgiften är klar och verifierad: pusha feature-branchen med `git push -u origin <branch>`.
 - `gh` CLI finns inte. Skapa ingen PR själv. Ge Andreas länken
-  `https://github.com/nollable/WigellRental/compare/develop...<branch>` och en färdig PR-beskrivning
+  `https://github.com/nollable/kson-rental/compare/develop...<branch>` och en färdig PR-beskrivning
   att klistra in. Andreas granskar och mergar själv (squash). Branchen raderas automatiskt efter merge.
 - Släpp till produktion görs av Andreas med en PR `develop` → `main` (merge commit, aldrig squash).
 - Hittar du lokala commits eller ocommittade ändringar som inte hör till uppgiften: fråga innan du
@@ -43,16 +43,16 @@ feature/x --squash--> develop --merge commit--> main --> Pi:n
 Backend (Maven finns inte nödvändigtvis installerat, och det finns ingen wrapper):
 
 ```
-cd koncernensBackend/carRentalBackend
+cd backend
 mvn -q verify
 # om mvn saknas, kör via Docker:
-docker run --rm -v "${PWD}:/app" -v wigell-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -q verify
+docker run --rm -v "${PWD}:/app" -v kson-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -q verify
 ```
 
 Frontend:
 
 ```
-cd wigellfrontend
+cd frontend
 npm run build
 npm run lint
 ```
