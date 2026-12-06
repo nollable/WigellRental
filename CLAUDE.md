@@ -14,20 +14,27 @@ Svara och skriv kommentarer på svenska. Kod, identifierare och commit-ämnen f�
 - `db/images/cars/` bilbilderna som seeden läser in
 - `docker-compose.yml` produktion på Pi:n (db, backend, frontend, watchtower)
 - `docker-compose.dev.yml` lokal dev: bara MySQL på port 3307 (lösen `dev`)
-- `.github/workflows/ci.yml` kör backend- och frontendtester vid push och PR mot `main`; vid push till `main` byggs sedan ARM64-images (`latest` + `sha-<kort sha>`) och pushas till ghcr.io
+- `.github/workflows/ci.yml` kör backend- och frontendtester vid push och PR mot `main` och `develop`; bara vid push till `main` byggs sedan ARM64-images (`latest` + `sha-<kort sha>`) och pushas till ghcr.io
 
-## VIKTIGT: main = produktion
+## VIKTIGT: main = produktion, develop = integration
 
 Push till `main` bygger nya images och Watchtower på Pi:n deployar dem automatiskt inom 5 minuter.
+Allt arbete samlas därför i `develop`, och Andreas släpper till `main` när han vill.
 
-- Committa eller pusha aldrig till `main`. Merga aldrig.
-- Innan en ny branch skapas: `git fetch`, `git checkout main`, `git pull`. Den lokala `main` är ofta
-  efter, eftersom Andreas mergar på GitHub.
-- Jobba på en feature-branch med namnet `feature/<kort-beskrivning>`. Committa gärna i små steg.
+```
+feature/x --squash--> develop --merge commit--> main --> Pi:n
+```
+
+- Committa, pusha eller merga aldrig till `main` eller `develop`. Båda skyddas av rulesets på GitHub.
+- Innan en ny branch skapas: `git fetch --prune`, `git checkout develop`, `git pull`. Den lokala
+  `develop` är ofta efter, eftersom Andreas mergar på GitHub.
+- Jobba på en kortlivad feature-branch från `develop` med namnet `feature/<kort-beskrivning>`.
+  Committa gärna i små steg. Bygg inte en ny branch ovanpå en som inte är mergad.
 - När uppgiften är klar och verifierad: pusha feature-branchen med `git push -u origin <branch>`.
 - `gh` CLI finns inte. Skapa ingen PR själv. Ge Andreas länken
-  `https://github.com/nollable/WigellRental/compare/main...<branch>` och en färdig PR-beskrivning
-  att klistra in. Andreas granskar och mergar själv.
+  `https://github.com/nollable/WigellRental/compare/develop...<branch>` och en färdig PR-beskrivning
+  att klistra in. Andreas granskar och mergar själv (squash). Branchen raderas automatiskt efter merge.
+- Släpp till produktion görs av Andreas med en PR `develop` → `main` (merge commit, aldrig squash).
 - Hittar du lokala commits eller ocommittade ändringar som inte hör till uppgiften: fråga innan du
   tar med dem eller bygger vidare på dem.
 
