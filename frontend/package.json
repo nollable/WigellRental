@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "date-fns": "^4.1.0",
     "lucide-react": "^1.88.0",
     "react": "^19.2.0",

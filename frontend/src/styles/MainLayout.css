@@ -52,28 +52,21 @@
   color: var(--text-strong);
 }
 
-.brand img {
+/* Märket är en inline-SVG i currentColor + --accent (se Logo.jsx),
+   så det följer temat utan filter eller blend-lägen */
+.brand-mark {
   height: 34px;
-  width: auto;
-  object-fit: contain;
+  width: 34px;
+  flex: none;
 }
 
 .brand-name {
+  font-family: var(--font-display);
+  font-stretch: 125%;
   font-size: 1.2rem;
   font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-/* Loggan är svart på vit bakgrund. "multiply" gör den vita rutan osynlig
-   mot den grå ramen i ljust tema. I mörkt tema inverteras loggan och
-   blandas med "screen" i stället. */
-.brand img {
-  mix-blend-mode: multiply;
-}
-
-[data-mode='dark'] .brand img {
-  filter: invert(1);
-  mix-blend-mode: screen;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .header-actions {

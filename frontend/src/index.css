@@ -143,7 +143,10 @@
 }
 
 :root {
-  font-family: 'Manrope', sans-serif !important;
+  /* Typsnitten installeras via npm (@fontsource) och serveras från egen server */
+  --font-display: 'Archivo Variable', sans-serif;
+  --font-body: 'Familjen Grotesk Variable', sans-serif;
+  font-family: var(--font-body) !important;
   line-height: 1.5;
   font-weight: 400;
 
@@ -153,6 +156,15 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Rubriker i bred Archivo */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
 }
 
 /* länkar */

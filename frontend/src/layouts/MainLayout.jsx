@@ -5,6 +5,7 @@ import Promos from '../components/Promos'
 import DevContactCard from '../components/DevContactCard'
 import KonamiCar from '../components/KonamiCar'
 import ThemeToggle from '../components/ThemeToggle'
+import Logo from '../components/Logo'
 import AccountMenu from '../components/AccountMenu'
 import { ChevronLeftIcon } from '../components/Icons'
 import '../styles/MainLayout.css'
@@ -36,9 +37,9 @@ export default function MainLayout({ children }) {
   return (
     <div className={`layout-container${navCollapsed ? ' nav-collapsed' : ''}`}>
       <header className="layout-header header-fade">
-        <Link to="/" className="brand" aria-label="WigellRentals, till startsidan">
-          <img src="/KoncernLogga.png" alt="" />
-          <span className="brand-name">WigellRentals</span>
+        <Link to="/" className="brand" aria-label="kson rental, till startsidan">
+          <Logo className="brand-mark" />
+          <span className="brand-name">kson rental</span>
         </Link>
 
         <div className="header-actions">

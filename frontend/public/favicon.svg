@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.s1{stop-color:#5b93ff}.s2{stop-color:#2f63d4}.bg{fill:#2f63d4}@media (prefers-color-scheme: dark){.s1{stop-color:#7fa6ff}.s2{stop-color:#3a7afe}.bg{fill:#3a7afe}}</style><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
-<rect width="64" height="64" rx="16" fill="url(#g)"/>
-<rect x="13" y="42" width="9" height="9" rx="2.5" fill="#fff"/>
-<rect x="42" y="42" width="9" height="9" rx="2.5" fill="#fff"/>
-<path d="M21 15 H43 Q46 15 47.5 18 L51 28 Q55 29 55 33 V42 Q55 46 51 46 H13 Q9 46 9 42 V33 Q9 29 13 28 L16.5 18 Q18 15 21 15 Z" fill="#fff"/>
-<path d="M22.5 19 H41.5 L44.5 27.5 H19.5 Z" class="bg"/>
-<circle cx="17.5" cy="36" r="4" class="bg"/>
-<circle cx="46.5" cy="36" r="4" class="bg"/>
-<rect x="26" y="34" width="12" height="4" rx="2" class="bg"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.road{fill:#16181d}.edge{fill:#3a7afe}@media (prefers-color-scheme: dark){.road{fill:#eef1f6}.edge{fill:#5b93ff}}</style><mask id="cut"><rect width="64" height="64" fill="#fff"/><path d="M16 58 C22 40 34 26 56 15" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/></mask><path class="road" mask="url(#cut)" d="M2 60 C10 38 26 20 60 10 C44 22 34 38 30 60 Z"/><path class="edge" d="M35 60 C38 42 46 28 62 15 C58 27 52 42 49 60 Z"/></svg>
