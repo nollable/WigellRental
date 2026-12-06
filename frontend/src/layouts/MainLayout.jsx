@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import Navigation from '../components/Navigation'
 import Promos from '../components/Promos'
 import DevContactCard from '../components/DevContactCard'
+import Footer from '../components/Footer'
 import KonamiCar from '../components/KonamiCar'
 import ThemeToggle from '../components/ThemeToggle'
 import Logo from '../components/Logo'
@@ -86,7 +87,10 @@ export default function MainLayout({ children }) {
         </div>
       </aside>
 
-      <main className="layout-content page-anim">{children}</main>
+      <main className="layout-content page-anim">
+        <div className="layout-page">{children}</div>
+        <Footer />
+      </main>
 
       <KonamiCar />
 

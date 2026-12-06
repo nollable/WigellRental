@@ -209,12 +209,11 @@ export default function Home() {
           <h1>
             Bilar att hyra.
             <br />
-            <span className="hero-accent">Historier på köpet.</span>
+            <span className="hero-accent">Typ.</span>
           </h1>
           <p className="hero-lead">
-            Vi började med en bil som inte startade i minusgrader. Nu har vi
-            flera som gör det, ett bokningssystem som oftast fungerar och en
-            tydlig policy om baggar.
+            Boka en bil på under en minut. Att hämta den är svårare, eftersom
+            alla våra bilar bor i en databas. Men bokningen är det inget fel på.
           </p>
           <div className="hero-actions">
             <Link to="/cars" className="home-btn home-btn-primary">
@@ -246,24 +245,16 @@ export default function Home() {
         <p className="section-lead">En kort och lätt överdriven företagshistorik.</p>
 
         <Timeline>
-          <Stop when="År 0" title="Kaffekoppen">
+          <Stop when="Dag 1" title="En idé, ungefär">
             <p>
-              En sen kväll satt vår grundare och stirrade ner i en kaffekopp,
-              som om den hade svaren på livet. Den hade ett.
-            </p>
-            <blockquote className="speech">
-              Tänk om man köper en bil … och hyr ut den?
-            </blockquote>
-            <p>
-              Normala människor hade sovit på saken. Grundaren köpte en
-              begagnad kombi samma vecka. Utan pengar, utan plan och utan
-              logga. Bilen startade varannan gång, vilket i branschen kallas
-              femtio procents tillgänglighet.
+              Det började med en enkel fråga: hur svårt kan det vara att hyra ut
+              bilar på nätet? Ganska svårt, visade det sig. Men då var domänen
+              redan köpt.
             </p>
           </Stop>
 
-          <Stop when="År 1–3" title="Imperiet växer">
-            <div className="fleet" aria-label="En bil blev två, två blev fyra">
+          <Stop when="Vecka 2–6" title="Bilarna flyttar in">
+            <div className="fleet" aria-label="Först en bil, sedan två, sedan fyra">
               <div className="fleet-row">
                 <CarSide className="fleet-car" />
               </div>
@@ -279,40 +270,35 @@ export default function Home() {
               </div>
             </div>
             <p>
-              En bil blev två. Två blev fyra. Fyra blev ett pärmsystem, tre
-              Excelfiler som alla hette <code>slutgiltig_v2</code> och en
-              parkering som tog slut.
+              Först en bil, sedan två, sedan fyra. Sedan slutade vi räkna. Att
+              bilarna bor i en databas har sina fördelar: de behöver aldrig
+              tvättas, får aldrig parkeringsböter och har inte en enda repa.
             </p>
             <p>
-              Kunderna undrade om de fick ta med hunden, barnen, svärmor och vid
-              ett tillfälle en bagge. Svaret är numera nej.
-              <sup>*</sup>
-            </p>
-            <p className="footnote">
-              <sup>*</sup> Baggen var för övrigt en utmärkt passagerare. Det
-              var principen det handlade om.
+              Ingen har heller fått åka i dem, men man kan inte få allt.
             </p>
           </Stop>
 
-          <Stop when="Idag" title="Allt är digitalt. Nästan.">
+          <Stop when="Idag" title="Allt är digitalt. Helt.">
             <p>
-              Bokningarna sker på webben, bilarna bor i en databas och servern
-              är en Raspberry Pi som står och surrar i ett hörn. Den har aldrig
-              klagat. <Link to="/under-huven">Så funkar det under huven</Link>.
+              Bokningarna sker på webben och servern är en Raspberry Pi som står
+              och surrar i ett hörn. Den är ungefär lika stor som en kortlek och
+              sköter hela verksamheten. Den har aldrig klagat.{' '}
+              <Link to="/under-huven">Så funkar det under huven</Link>.
             </p>
             <dl className="faq">
               <dt>Kan bilen köra själv?</dt>
-              <dd>Nej. Men den står still väldigt bra.</dd>
-              <dt>Får man ta med en bagge?</dt>
-              <dd>Se ovan.</dd>
+              <dd>Nej. Den kan inte köra alls.</dd>
+              <dt>Kan jag hämta bilen i morgon?</dt>
+              <dd>Du kan boka den. Sedan blir det knepigt.</dd>
             </dl>
           </Stop>
 
           <Stop when="Snart" title="Framtiden">
             <p>
-              Det här är bara början. Snart dyker det upp mer smart, dynamiskt
-              och <s>fantastiskt</s> helt okej innehåll på den här sidan. Vi har
-              en vision. Vi har också en kaffekopp till.
+              Det här är bara början. Snart kommer mer smart, dynamiskt och{' '}
+              <s>fantastiskt</s> helt okej innehåll. Vi har en vision. Vi har
+              också en kaffekopp.
             </p>
           </Stop>
         </Timeline>
@@ -331,13 +317,15 @@ export default function Home() {
           </div>
           <div className="stat">
             <span className="stat-value">
-              <CountUp target={1} />
+              <CountUp target={0} />
             </span>
-            <span className="stat-label">bagge, historiskt sett</span>
+            <span className="stat-label">parkeringsböter, någonsin</span>
           </div>
           <div className="stat">
-            <span className="stat-value">∞</span>
-            <span className="stat-label">frågor om bilen kan köra själv</span>
+            <span className="stat-value">
+              <CountUp target={1} />
+            </span>
+            <span className="stat-label">Raspberry Pi som håller i allt</span>
           </div>
           <div className="stat">
             <span className="stat-value">
@@ -352,7 +340,7 @@ export default function Home() {
       {/* STÄMPEL */}
       <div className="stamp-wrap">
         <div className="stamp">
-          <span className="stamp-top">Började med en bil</span>
+          <span className="stamp-top">Började med en idé</span>
           <span className="stamp-main">Nu ett imperium</span>
           <span className="stamp-bottom">… typ</span>
         </div>

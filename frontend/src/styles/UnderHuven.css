@@ -194,20 +194,31 @@
 .uh-about {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
-  gap: 28px 32px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'avatar body'
+    'facts body';
+  gap: 24px 32px;
   max-width: 900px;
   margin-top: 16px;
 }
 
-/* Faktan som en rad under foto och text, så sektionen inte växer nedåt */
+.uh-about .uh-avatar-lg {
+  grid-area: avatar;
+}
+
+.uh-about-body {
+  grid-area: body;
+}
+
+/* Faktan staplad under fotot, så sektionen inte slutar med en sidfotsliknande rad */
 .uh-facts {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 24px;
+  grid-area: facts;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin: 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+  align-self: start;
 }
 
 .uh-facts dt {
@@ -325,10 +336,6 @@
   .uh-about .uh-avatar-lg {
     --uh-avatar-size: 140px;
   }
-
-  .uh-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* ===== MOBIL (≤ 640px) ===== */
@@ -341,9 +348,14 @@
     padding: 12px 10px;
   }
 
-  /* Fotot hamnar ovanför texten */
+  /* Foto och fakta ovanför texten */
   .uh-about {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'avatar'
+      'facts'
+      'body';
     gap: 18px;
   }
 
@@ -352,6 +364,8 @@
   }
 
   .uh-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 16px;
   }
 

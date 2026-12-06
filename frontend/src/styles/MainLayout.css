@@ -265,6 +265,18 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sidan fyller ytan så att sidfoten hamnar längst ner även på korta sidor */
+.layout-page {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.layout-content > .ft {
+  flex-shrink: 0;
 }
 
 /* ===========================================
