@@ -1,16 +1,18 @@
 # Lokal utveckling: bara databasen. Backend körs i IntelliJ, frontend med `npm run dev`.
 # Port 3307 på värden för att inte krocka med en lokalt installerad MySQL på 3306.
 # Starta: docker compose -f docker-compose.dev.yml up -d
+name: kson-rental-dev
+
 services:
   db:
     image: mysql:8
-    container_name: wigell-db-dev
+    container_name: kson-db-dev
     environment:
       MYSQL_ROOT_PASSWORD: dev
       MYSQL_DATABASE: rental
       # Samma upplägg som produktionen: backenden loggar in med en egen användare, inte root.
       # Skapas bara vid init av en tom volym (docker compose -f docker-compose.dev.yml down -v).
-      MYSQL_USER: wigell
+      MYSQL_USER: kson
       MYSQL_PASSWORD: dev
     ports:
       - "3307:3306"
