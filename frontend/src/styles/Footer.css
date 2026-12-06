@@ -1,0 +1,130 @@
+/* ===========================================
+   SIDFOT
+   Ligger sist i innehållsytan (.layout-content) och trycks
+   ner till botten på korta sidor via .layout-page i MainLayout.css.
+   =========================================== */
+
+.ft {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.ft-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.ft-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.ft-col p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.ft-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.ft-cta:hover {
+  color: var(--accent-hover);
+}
+
+.ft-cta svg {
+  transition: transform 0.2s ease;
+}
+
+.ft-cta:hover svg {
+  transform: translateX(3px);
+}
+
+.ft-hours {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0;
+}
+
+.ft-hours dt {
+  font-weight: 600;
+  color: var(--text-label);
+}
+
+.ft-hours dd {
+  margin: 0;
+}
+
+.ft-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.ft-bottom p {
+  margin: 0;
+}
+
+.ft-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-cta svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ft-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ft {
+    margin-top: 40px;
+  }
+
+  .ft-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .ft-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

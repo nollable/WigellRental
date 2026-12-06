@@ -12,6 +12,8 @@ import {
   RefreshCw,
   Workflow,
 } from 'lucide-react'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import DevAvatar from '../components/DevAvatar'
 import {
   devFacts,
@@ -153,6 +155,20 @@ function Flow({ steps }) {
 }
 
 export default function UnderHuven() {
+  // React Router scrollar inte till #ankare själv, t.ex. från sidfotens kundtjänstlänk
+  const { hash, key } = useLocation()
+
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+    if (!target) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const frame = requestAnimationFrame(() =>
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [hash, key])
+
   return (
     <div className="page-fade under-huven">
       <h1>Under huven</h1>
