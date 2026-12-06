@@ -194,17 +194,20 @@
 .uh-about {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
-  gap: 32px;
+  gap: 28px 32px;
   max-width: 900px;
   margin-top: 16px;
 }
 
+/* Faktan som en rad under foto och text, så sektionen inte växer nedåt */
 .uh-facts {
-  margin: 18px 0 0;
-}
-
-.uh-facts div + div {
-  margin-top: 12px;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
 .uh-facts dt {
@@ -315,22 +318,16 @@
   }
 
   .uh-about {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 24px;
   }
 
-  .uh-about-side {
-    display: flex;
-    align-items: flex-start;
-    gap: 20px;
-  }
-
-  .uh-about-side .uh-avatar-lg {
+  .uh-about .uh-avatar-lg {
     --uh-avatar-size: 140px;
   }
 
   .uh-facts {
-    margin-top: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -344,16 +341,18 @@
     padding: 12px 10px;
   }
 
-  .uh-about-side {
-    gap: 14px;
+  /* Fotot hamnar ovanför texten */
+  .uh-about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 
-  .uh-about-side .uh-avatar-lg {
-    --uh-avatar-size: 96px;
+  .uh-about .uh-avatar-lg {
+    --uh-avatar-size: 120px;
   }
 
-  .uh-facts div + div {
-    margin-top: 8px;
+  .uh-facts {
+    gap: 14px 16px;
   }
 
   .uh-stack {

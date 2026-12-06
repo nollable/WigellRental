@@ -208,17 +208,7 @@ export default function UnderHuven() {
 
       <h2 id="om-mig">Vem har byggt det här?</h2>
       <section className="uh-about" aria-labelledby="om-mig">
-        <div className="uh-about-side">
-          <DevAvatar size="lg" />
-          <dl className="uh-facts">
-            {devFacts.map(fact => (
-              <div key={fact.label}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <DevAvatar size="lg" />
         <div className="uh-about-body">
           <p>
             Jag heter Andreas och är systemutvecklare. Mest Java och Spring
@@ -229,19 +219,17 @@ export default function UnderHuven() {
           </p>
           <p>
             Den här sidan körs på en Raspberry Pi som är min lekplats för
-            Docker, CI/CD och nätverk. Just nu håller jag på att flytta allt
-            till k3s på en Pi till, mest för att se om jag kan{' '}
+            Docker, CI/CD och nätverk. Ärligt talat är det infra och DevOps jag
+            tycker är roligast, och dit vill jag: lära mig mer och helst jobba
+            med det. Just nu håller jag på att flytta allt till k3s på en Pi
+            till, mest för att se om jag kan{' '}
             <span className="uh-aside">...eller i alla fall försöker.</span>
           </p>
           <p>
             Hemma styr Home Assistant belysning, klimat och larm. Några av
             lamporna har jag programmerat själv, och en del delar har jag
-            3D-printat. Nu testar jag att köra mer AI lokalt, både hemma och i
-            mitt eget arbetsflöde.
-          </p>
-          <p>
-            Allt når jag utifrån via Tailscale, med en nod hemma som subnet
-            router in i nätverket.
+            3D-printat. Allt når jag utifrån via Tailscale, och nu testar jag
+            att köra mer AI lokalt, både hemma och i mitt eget arbetsflöde.
           </p>
           <p className="uh-links">
             {aboutLinks.map(link => (
@@ -249,6 +237,14 @@ export default function UnderHuven() {
             ))}
           </p>
         </div>
+        <dl className="uh-facts">
+          {devFacts.map(fact => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </div>
   )

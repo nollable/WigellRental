@@ -16,8 +16,10 @@ export const devFacts = [
     value:
       'Raspberry Pis, Home Assistant, Tailscale, ESP32, Arduino, AI, Automationer',
   },
-  { label: 'Just nu', value: 'Flyttar allt till Kubernetes (k3s)' },
-  { label: 'Härnäst', value: 'AWS och Azure, Python, Claude-certifiering' },
+  {
+    label: 'Härnäst',
+    value: 'Kubernetes (k3s), AWS och Azure, Python, Claude-certifiering',
+  },
 ]
 
 export const devLinks = {
