@@ -6,8 +6,8 @@
       <env name="SPRING_DATASOURCE_URL" value="jdbc:mysql://localhost:3307/rental?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true" />
       <env name="SPRING_PROFILES_ACTIVE" value="dev" />
     </envs>
-    <option name="MAIN_CLASS_NAME" value="com.wigell.Main" />
-    <module name="WigellkoncernenCarRental" />
+    <option name="MAIN_CLASS_NAME" value="com.kson.rental.Main" />
+    <module name="kson-rental-backend" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

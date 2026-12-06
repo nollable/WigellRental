@@ -10,11 +10,11 @@
         <version>3.4.4</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.wigell</groupId>
-    <artifactId>WigellkoncernenCarRental</artifactId>
+    <groupId>com.kson</groupId>
+    <artifactId>kson-rental-backend</artifactId>
     <version>1.1.2-SNAPSHOT</version>
-    <name>WigellkoncernenCarRental</name>
-    <description>Backend för koncernens biluthyrning</description>
+    <name>kson-rental-backend</name>
+    <description>Backend för kson rental</description>
 
     <properties>
         <!-- Java-version -->
