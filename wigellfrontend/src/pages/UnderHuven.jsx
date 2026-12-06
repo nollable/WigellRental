@@ -159,12 +159,12 @@ export default function UnderHuven() {
 
       <p className="uh-byline">
         <span>
-          Byggt och driftat av{' '}
+          Skolprojekt, byggt och driftat av{' '}
           <a className="uh-byline-name" href="#om-mig">
             {devProfile.name}
           </a>
           , systemutvecklare. {devProfile.seeking} inom backend, fullstack,
-          frontend eller infra.
+          frontend eller DevOps/infra.
         </span>
         <span className="uh-links">
           <ExternalLink link={devLinks.linkedin} />
@@ -219,11 +219,11 @@ export default function UnderHuven() {
           </p>
           <p>
             Den här sidan körs på en Raspberry Pi som är min lekplats för
-            Docker, CI/CD och nätverk. Ärligt talat är det infra och DevOps jag
-            tycker är roligast, och dit vill jag: lära mig mer och helst jobba
-            med det. Just nu håller jag på att flytta allt till k3s på en Pi
-            till, mest för att se om jag kan{' '}
-            <span className="uh-aside">...eller i alla fall försöker.</span>
+            Docker, CI/CD och nätverk. Infra och DevOps är det jag tycker är
+            riktigt roligt att pilla med, och något jag gärna vill jobba mer
+            med. Just nu håller jag på att flytta allt till k3s på en Pi till,
+            mest för att se om jag kan.{' '}
+            <span className="uh-aside">(...eller i alla fall försöker)</span>
           </p>
           <p>
             Hemma styr Home Assistant belysning, klimat och larm. Några av
