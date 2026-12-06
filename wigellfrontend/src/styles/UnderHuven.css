@@ -232,6 +232,19 @@
   margin-top: 14px;
 }
 
+/* Viskad sidokommentar i texten. Opacity i stället för färg, så den följer temat */
+.uh-aside {
+  font-style: italic;
+  font-weight: 300;
+  font-size: 0.9em;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.uh-aside:hover {
+  opacity: 1;
+}
+
 /* Externa länkar: understruken text med pil */
 .uh-links {
   display: flex;

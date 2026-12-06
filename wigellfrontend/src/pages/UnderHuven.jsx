@@ -221,18 +221,27 @@ export default function UnderHuven() {
         </div>
         <div className="uh-about-body">
           <p>
-            Jag heter Andreas och är systemutvecklare med Java/Spring Boot och
-            C#/.NET som huvudspår, och jag har också byggt frontend i React.
-            Tidigare arbetade jag som automations- och robotingenjör och
-            programmerade PLC-system och industrirobotar.
+            Jag heter Andreas och är systemutvecklare. Mest Java och Spring
+            Boot, numera även C# och .NET, och lite React när det behövs. Innan
+            dess programmerade jag PLC-system och industrirobotar som
+            automations- och robotingenjör, så jag har alltid gillat när kod får
+            saker att hända i verkligheten.
           </p>
           <p>
-            Den här Raspberry Pi:n är min lekplats för Docker, CI/CD och nätverk,
-            och nästa steg är att flytta allt till Kubernetes (k3s). Hemma kör jag
-            också Home Assistant, där jag har automatiserat belysning, klimat och
-            larm med sensorer, kameror och egenprogrammerade 3D-printade lampor.
-            Allt når jag säkert utifrån via Tailscale, där en egen nod hemma
-            fungerar som subnet router in till nätverket.
+            Den här sidan körs på en Raspberry Pi som är min lekplats för
+            Docker, CI/CD och nätverk. Just nu håller jag på att flytta allt
+            till k3s på en Pi till, mest för att se om jag kan{' '}
+            <span className="uh-aside">...eller i alla fall försöker.</span>
+          </p>
+          <p>
+            Hemma styr Home Assistant belysning, klimat och larm. Några av
+            lamporna har jag programmerat själv, och en del delar har jag
+            3D-printat. Nu testar jag att köra mer AI lokalt, både hemma och i
+            mitt eget arbetsflöde.
+          </p>
+          <p>
+            Allt når jag utifrån via Tailscale, med en nod hemma som subnet
+            router in i nätverket.
           </p>
           <p className="uh-links">
             {aboutLinks.map(link => (
