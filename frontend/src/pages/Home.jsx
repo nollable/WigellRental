@@ -205,7 +205,7 @@ export default function Home() {
       {/* HERO + DEMOKONTO */}
       <section className="home-hero">
         <div className="hero-text">
-          <p className="hero-eyebrow">Wigell Biluthyrning</p>
+          <p className="hero-eyebrow">kson rental</p>
           <h1>
             Bilar att hyra.
             <br />
@@ -320,7 +320,7 @@ export default function Home() {
 
       {/* SIFFROR */}
       <section className="home-section">
-        <h2>Wigell i siffror</h2>
+        <h2>kson rental i siffror</h2>
         <p className="section-lead">Granskade av ingen. Stämmer ungefär.</p>
         <div className="stats">
           <div className="stat">

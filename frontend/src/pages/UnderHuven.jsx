@@ -58,19 +58,19 @@ const deployFlow = [
     icon: GitCommitHorizontal,
     title: 'git push',
     text: 'Kod pushas till main på GitHub.',
-    href: 'https://github.com/nollable/WigellRental',
+    href: 'https://github.com/nollable/kson-rental',
   },
   {
     icon: Workflow,
     title: 'GitHub Actions',
     text: 'CI bygger multi-arch-images (amd64 + arm64) för frontend och backend.',
-    href: 'https://github.com/nollable/WigellRental/actions',
+    href: 'https://github.com/nollable/kson-rental/actions',
   },
   {
     icon: Package,
     title: 'ghcr.io',
     text: 'Färdiga images pushas till GitHub Container Registry.',
-    href: 'https://github.com/nollable?tab=packages&repo_name=WigellRental',
+    href: 'https://github.com/nollable?tab=packages&repo_name=kson-rental',
   },
   {
     icon: RefreshCw,
@@ -173,7 +173,7 @@ export default function UnderHuven() {
       </p>
 
       <p className="uh-intro">
-        WigellRentals körs inte i något stort moln, utan på en Raspberry Pi
+        kson rental körs inte i något stort moln, utan på en Raspberry Pi
         (ARM64) hemma. Allt startas med Docker Compose, en container var för
         nginx/frontend, Spring Boot och MySQL. Så här hänger det ihop:
       </p>

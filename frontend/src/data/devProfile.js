@@ -30,7 +30,7 @@ export const devLinks = {
   github: { label: 'GitHub', href: 'https://github.com/nollable' },
   repo: {
     label: 'Källkoden för den här sidan',
-    href: 'https://github.com/nollable/WigellRental',
+    href: 'https://github.com/nollable/kson-rental',
   },
 }
 

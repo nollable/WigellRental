@@ -9,13 +9,13 @@ const promos1 = [
     text: 'Betala bara för 7! Mycket bro pris, kompis!',
   },
   {
-    title: 'WigellKörven™',
-    text: 'Få en WigellKörv när du hämtar bilen. Max 47 per kund.',
+    title: 'KsonKörven™',
+    text: 'Få en KsonKörv när du hämtar bilen. Max 47 per kund.',
     action: 'korv',
     hint: 'Klicka för din kupong 🌭',
   },
   {
-    title: 'Wigell Trygg Premium Ultra™',
+    title: 'Kson Trygg Premium Ultra™',
     text: 'Lägg till trygghetsförsäkring från 9999 kr/dygn. Helt rimligt.',
   },
 ]
@@ -23,10 +23,10 @@ const promos1 = [
 const promos2 = [
   {
     title: 'Nya elbilar!',
-    text: 'WigellPower™ Fleet, mer ström än elnätet i Sundsvall.',
+    text: 'KsonPower™ Fleet, mer ström än elnätet i Sundsvall.',
   },
   {
-    title: 'Wigell Klimatbonus™',
+    title: 'Kson Klimatbonus™',
     text: 'För varje mil du kör donerar vi en tanke.',
   },
   {
@@ -41,7 +41,7 @@ const promos3 = [
     text: 'Hoppa före kön. Ja, även framför personalen.',
   },
   {
-    title: 'WigellPoints™',
+    title: 'KsonPoints™',
     text: 'Samla poäng. Lös in mot… mer poäng. Fantastiskt värde.',
     action: 'points',
     hint: 'Klicka för att samla poäng',
@@ -55,7 +55,7 @@ const promos3 = [
 const sets = [promos1, promos2, promos3]
 
 const COUPON = 'KORV-47-GRATIS'
-const POINTS_KEY = 'wigellPoints'
+const POINTS_KEY = 'ksonPoints'
 
 function randomCode() {
   return `${COUPON}-${Math.floor(1000 + Math.random() * 9000)}`
@@ -186,16 +186,16 @@ export default function Promos() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="promo-dialog-emoji">🌭</div>
-              <h2 id="korv-title">Grattis! Du har vunnit en WigellKörv™</h2>
+              <h2 id="korv-title">Grattis! Du har vunnit en KsonKörv™</h2>
               <p>Visa koden vid disken när du hämtar bilen:</p>
               <code className="promo-code">{couponCode}</code>
               <button onClick={copyCode}>
                 {copied ? 'Kopierad! ✔' : 'Kopiera kod'}
               </button>
               <p className="promo-fineprint">
-                Gäller en (1) WigellKörv per kupong, max 47 kuponger per kund.
+                Gäller en (1) KsonKörv per kupong, max 47 kuponger per kund.
                 Senap ingår ej. Ketchup ingår ej heller, men vi dömer ingen.
-                Kan ej kombineras med WigellPoints™, sunt förnuft eller
+                Kan ej kombineras med KsonPoints™, sunt förnuft eller
                 vegetarisk kost.
               </p>
               <button
