@@ -1,12 +1,12 @@
 name: Test, build and push images
 
-# När ska detta köras? Vid varje push till main-grenen och vid pull requests mot main.
-# På PR:er körs bara testerna; images byggs och pushas bara vid push till main.
+# När ska detta köras? Vid push till main och develop, och vid pull requests mot dem.
+# Testerna körs alltid; images byggs och pushas bara vid push till main (se build-jobbet).
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 # Grundbehörighet för alla jobb: bara läsa koden. Byggjobbet får skrivrätt till ghcr.io nedan.
 permissions:
@@ -68,10 +68,10 @@ jobs:
         run: npm run build
 
   build:
-    # Bygg bara om båda testjobben gått igenom, och aldrig på PR:er.
-    # Då når inget produktion (Watchtower) utan gröna tester.
+    # Bygg bara om båda testjobben gått igenom, och bara vid push till main (aldrig på PR:er
+    # eller develop). Då når inget produktion (Watchtower) utan gröna tester eller innan release.
     needs: [test-backend, test-frontend]
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     # Behörigheter jobbet behöver för att kunna pusha till ghcr.io
