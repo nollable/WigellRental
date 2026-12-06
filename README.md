@@ -2,11 +2,11 @@
 
 <div align="center">
 
-# WigellRental
+# kson rental
 
 **En biluthyrningsapp som körs självhostad på en Raspberry Pi 5 hemma**
 
-[![CI](https://github.com/nollable/WigellRental/actions/workflows/ci.yml/badge.svg)](https://github.com/nollable/WigellRental/actions/workflows/ci.yml)
+[![CI](https://github.com/nollable/kson-rental/actions/workflows/ci.yml/badge.svg)](https://github.com/nollable/kson-rental/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -142,7 +142,7 @@ flowchart LR
 > [!WARNING]
 > `main` är produktion. Allt som når `main` ligger ute på rental.kson.nu inom ungefär 5 minuter, därför går allt arbete via `develop` först.
 
-Watchtower följer bara `latest`. sha-taggarna finns för att kunna rulla tillbaka: sätt `image: ghcr.io/nollable/wigell-backend:sha-abc1234` i `docker-compose.yml` på Pi:n och kör `docker compose up -d backend`. Så länge taggen inte är `latest` rör Watchtower inte containern. Byt tillbaka till `latest` när felet är rättat.
+Watchtower följer bara `latest`. sha-taggarna finns för att kunna rulla tillbaka: sätt `image: ghcr.io/nollable/kson-rental-backend:sha-abc1234` i `docker-compose.yml` på Pi:n och kör `docker compose up -d backend`. Så länge taggen inte är `latest` rör Watchtower inte containern. Byt tillbaka till `latest` när felet är rättat.
 
 Det är pull och inte push eftersom Pi:n ligger bakom CGNAT och inte kan nås utifrån. GitHub kan inte skicka något till den, så Pi:n hämtar själv.
 
@@ -167,11 +167,11 @@ Det är pull och inte push eftersom Pi:n ligger bakom CGNAT och inte kan nås ut
 
    Skriptet kör `docker compose -f docker-compose.dev.yml up -d` (MySQL på port 3307), installerar npm-paket om de saknas och startar Vite.
 
-2. Starta backenden i IntelliJ med run-konfigurationen **Backend (lokal dev)**. Den ligger i `koncernensBackend/carRentalBackend/.run/` och sätter:
+2. Starta backenden i IntelliJ med run-konfigurationen **Backend (lokal dev)**. Den ligger i `backend/.run/` och sätter:
 
    | Variabel | Värde |
    |---|---|
-   | `DB_USER` | `wigell` |
+   | `DB_USER` | `kson` |
    | `DB_PASSWORD` | `dev` |
    | `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3307/rental?...` |
    | `SPRING_PROFILES_ACTIVE` | `dev` |
@@ -183,7 +183,7 @@ Det är pull och inte push eftersom Pi:n ligger bakom CGNAT och inte kan nås ut
 Backendens tester kör mot H2 i minnet och behöver ingen MySQL:
 
 ```
-cd koncernensBackend/carRentalBackend
+cd backend
 mvn verify
 ```
 
@@ -197,7 +197,7 @@ docker compose -f docker-compose.dev.yml down -v
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-Vid nästa start läser MySQL in allt i `db/init/` på nytt, i bokstavsordning, och skapar användaren `wigell`:
+Vid nästa start läser MySQL in allt i `db/init/` på nytt, i bokstavsordning, och skapar användaren `kson`:
 
 | Fil | Vad den gör |
 |---|---|
@@ -484,18 +484,18 @@ sequenceDiagram
 <summary><b>Visa mappträdet</b></summary>
 
 ```
-WigellRental/
+kson-rental/
 ├── .github/workflows/ci.yml            tester, sedan ARM64-images till ghcr.io
 ├── db/
 │   ├── init/                           schema och seeddata, läses in vid första start
 │   └── images/cars/                    bilbilderna som seeden läser in
 ├── infra/cloudflared/config.yml        tunnelns ingress-regler, utan credentials
-├── koncernensBackend/carRentalBackend/
+├── backend/
 │   ├── .run/                           IntelliJ-run-konfiguration för lokal dev
 │   ├── Dockerfile                      multi-stage: Maven-bygge, sedan bara JRE
 │   ├── pom.xml
 │   └── src/
-│       ├── main/java/com/wigell/
+│       ├── main/java/com/kson/rental/
 │       │   ├── config/                 SecurityConfig och CORS för dev-profilen
 │       │   ├── controllers/            REST-endpoints
 │       │   ├── dao/                    Spring Data JPA-repositories
@@ -504,7 +504,7 @@ WigellRental/
 │       │   ├── exceptions/             egna exceptions och GlobalExceptionHandler
 │       │   └── services/               affärslogik
 │       └── test/                       integrationstester mot H2
-├── wigellfrontend/
+├── frontend/
 │   ├── Dockerfile                      Vite-bygge, sedan nginx-unprivileged
 │   ├── nginx.conf                      SPA-fallback och proxy av /api/ till backenden
 │   ├── vite.config.js                  dev-proxy av /api till localhost:8080

@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Backend (lokal dev)" type="Application" factoryName="Application">
+    <envs>
+      <env name="DB_USER" value="kson" />
+      <env name="DB_PASSWORD" value="dev" />
+      <env name="SPRING_DATASOURCE_URL" value="jdbc:mysql://localhost:3307/rental?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true" />
+      <env name="SPRING_PROFILES_ACTIVE" value="dev" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="com.kson.rental.Main" />
+    <module name="kson-rental-backend" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

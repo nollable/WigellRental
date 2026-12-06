@@ -6,7 +6,7 @@ Set-Location $PSScriptRoot
 Write-Host "Startar databasen..."
 docker compose -f docker-compose.dev.yml up -d
 
-Set-Location wigellfrontend
+Set-Location frontend
 if (-not (Test-Path node_modules)) {
     Write-Host "Installerar npm-paket..."
     npm install

@@ -1,3 +1,6 @@
+# Fast projektnamn: styr prefixet på volymer och nätverk, oberoende av mappnamnet.
+name: kson-rental
+
 services:
   db:
     image: mysql:8
@@ -36,7 +39,7 @@ services:
       start_period: 30s
 
   backend:
-    image: ghcr.io/nollable/wigell-backend:latest
+    image: ghcr.io/nollable/kson-rental-backend:latest
     environment:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -55,7 +58,7 @@ services:
       - 'com.centurylinklabs.watchtower.enable=true'
 
   frontend:
-    image: ghcr.io/nollable/wigell-frontend:latest
+    image: ghcr.io/nollable/kson-rental-frontend:latest
     ports:
       # Bara loopback: cloudflared på värden når den via localhost:8090,
       # men porten syns inte från resten av hemnätet.

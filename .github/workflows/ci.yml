@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: koncernensBackend/carRentalBackend
+        working-directory: backend
 
     steps:
       # Hämta ut koden från repot till byggservern
@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: koncernensBackend/carRentalBackend/pom.xml
+          cache-dependency-path: backend/pom.xml
 
       # Kompilera och kör alla tester. -B = batch-läge, ingen interaktiv utskrift.
       - name: Test
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: wigellfrontend
+        working-directory: frontend
 
     steps:
       - name: Checkout
@@ -55,7 +55,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: wigellfrontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
 
       # npm ci installerar exakt det som står i package-lock.json
       - name: Install dependencies
@@ -84,9 +84,9 @@ jobs:
       matrix:
         include:
           - name: frontend
-            context: ./wigellfrontend
+            context: ./frontend
           - name: backend
-            context: ./koncernensBackend/carRentalBackend
+            context: ./backend
 
     steps:
       # Hämta ut koden från repot till byggservern
@@ -115,7 +115,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/wigell-${{ matrix.name }}
+          images: ghcr.io/${{ github.repository_owner }}/kson-rental-${{ matrix.name }}
           tags: |
             type=raw,value=latest
             type=sha,prefix=sha-,format=short
