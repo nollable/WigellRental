@@ -1,7 +1,8 @@
 # WigellRental
 
-Biluthyrningsapp (skoluppgift) som självhostas på en Raspberry Pi 5. Fokus är infra/DevOps,
-men backenden håller på att rättas upp så att den följer hur en riktig Spring Boot-backend ska se ut.
+Biluthyrningsapp (skoluppgift) som självhostas på en Raspberry Pi 5 och nås på `rental.kson.nu`.
+Fokus är infra/DevOps, men backenden håller på att rättas upp så att den följer hur en riktig
+Spring Boot-backend ska se ut. Sidan fungerar också som portfolio för Andreas.
 
 Svara och skriv kommentarer på svenska. Kod, identifierare och commit-ämnen får vara på engelska.
 
@@ -18,13 +19,22 @@ Svara och skriv kommentarer på svenska. Kod, identifierare och commit-ämnen f�
 ## VIKTIGT: main = produktion
 
 Push till `main` bygger nya images och Watchtower på Pi:n deployar dem automatiskt inom 5 minuter.
-- Jobba alltid på en feature-branch, aldrig direkt på `main`.
-- Pusha aldrig. Andreas granskar och mergar själv.
-- Committa gärna i små steg på branchen.
+
+- Committa eller pusha aldrig till `main`. Merga aldrig.
+- Innan en ny branch skapas: `git fetch`, `git checkout main`, `git pull`. Den lokala `main` är ofta
+  efter, eftersom Andreas mergar på GitHub.
+- Jobba på en feature-branch med namnet `feature/<kort-beskrivning>`. Committa gärna i små steg.
+- När uppgiften är klar och verifierad: pusha feature-branchen med `git push -u origin <branch>`.
+- `gh` CLI finns inte. Skapa ingen PR själv. Ge Andreas länken
+  `https://github.com/nollable/WigellRental/compare/main...<branch>` och en färdig PR-beskrivning
+  att klistra in. Andreas granskar och mergar själv.
+- Hittar du lokala commits eller ocommittade ändringar som inte hör till uppgiften: fråga innan du
+  tar med dem eller bygger vidare på dem.
 
 ## Bygga och verifiera
 
 Backend (Maven finns inte nödvändigtvis installerat, och det finns ingen wrapper):
+
 ```
 cd koncernensBackend/carRentalBackend
 mvn -q verify
@@ -33,6 +43,7 @@ docker run --rm -v "${PWD}:/app" -v wigell-m2:/root/.m2 -w /app maven:3.9-eclips
 ```
 
 Frontend:
+
 ```
 cd wigellfrontend
 npm run build
@@ -42,12 +53,14 @@ npm run lint
 Lokalt körs backenden i IntelliJ med run-konfigurationen "Backend (lokal dev)" mot dev-databasen.
 Starta inte backenden själv; säg till om något behöver testas manuellt.
 
-Ett steg är klart först när `mvn verify` och `npm run build` går igenom.
+Ett steg är klart först när det som berörs går igenom: `mvn verify` för backend, `npm run build`
+och `npm run lint` för frontend.
 
 ## Databas
 
 Schema och testdata ligger i `db/init/` och körs av mysql-imagen (`/docker-entrypoint-initdb.d`)
 i bokstavsordning, men bara när databasvolymen är tom:
+
 - `00-copy-images.sh` kopierar bilderna från `/seed-images/cars` (read-only-montering av
   `db/images/cars/`) till `secure_file_priv` (`/var/lib/mysql-files/cars`). Bilderna kan inte monteras
   direkt där, eftersom entrypointen gör chown på katalogen och då inte startar mot en read-only-montering.
@@ -68,7 +81,7 @@ Nya bcrypt-hashar ska genereras på riktigt (`$2a$10$`) och kontrolleras, aldrig
 - `.env`, `*.pem`, cloudflared-credentials
 - `infra/`, `docker-compose.yml` och CI-workflowen ändras bara om uppgiften uttryckligen säger det
 
-## Arkitekturbeslut (gäller framåt)
+## Arkitekturbeslut backend (gäller framåt)
 
 - Entiteter exponeras aldrig direkt i API:t. Request- och response-DTO:er (Java records) per användningsfall.
 - Lösenord (även hashar) returneras aldrig i något svar.
@@ -76,10 +89,20 @@ Nya bcrypt-hashar ska genereras på riktigt (`$2a$10$`) och kontrolleras, aldrig
 - Fel hanteras via egna exceptions och en global `@RestControllerAdvice` som returnerar `ProblemDetail`
   (införs i fas 2; tills dess, följ befintligt mönster i den kod du inte rör).
 - Frontenden och backenden ligger på samma origin bakom nginx. CORS behövs inte i produktion.
-- Ändra bara det uppgiften gäller. Ingen omformatering eller städning av orelaterad kod.
+
+## Frontend
+
+- Synlig text på sidan skrivs på svenska. Inga em-dashes (—); använd punkt, komma eller kolon.
+- Följ befintliga mönster: en CSS-fil per sida i `src/styles/`, klassprefix per sida (t.ex. `uh-` för Under huven).
+- Samma ikonbibliotek som menyn, inga emojis som ikoner.
+- Allt ska fungera i både mörkt och ljust tema och vid brytpunkterna 1024px och 640px.
+- Externa länkar: `target="_blank"` och `rel="noopener noreferrer"`. Ingen e-postadress i klartext.
+- Inga nya npm-beroenden utan att nämna det i planen.
 
 ## Arbetssätt
 
 - Börja med en plan och vänta på godkännande innan du skriver kod.
+- Ändra bara det uppgiften gäller. Ingen omformatering eller städning av orelaterad kod.
 - Om en ändring i backenden kräver ändring i frontenden, gör båda och nämn det.
-- Avsluta med en kort sammanfattning: vad som ändrats, vad som testats, och manuella steg Andreas behöver göra (t.ex. på Pi:n).
+- Avsluta med en kort sammanfattning: vad som ändrats, vad som testats, länken för att skapa PR,
+  och manuella steg Andreas behöver göra (t.ex. på Pi:n).
