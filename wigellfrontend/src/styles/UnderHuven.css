@@ -12,58 +12,29 @@
   margin-top: 36px;
 }
 
-/* ===== PRESENTATIONSKORT ===== */
-/* Kompakt kort direkt under rubriken, samma kortstil som .flow-node */
-.uh-hero {
+/* ===== BYLINE ===== */
+/* En rad under rubriken om vem som byggt sidan, inget kort */
+.uh-byline {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 20px;
-  max-width: 1100px;
-  box-sizing: border-box;
-  margin: 4px 0 20px;
-  padding: 16px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-}
-
-.uh-hero-text {
-  flex: 1 1 300px;
-  min-width: 0;
-}
-
-.uh-hero-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.uh-hero-name {
-  font-size: 18px;
-}
-
-.uh-hero-title,
-.uh-hero-cta {
-  margin: 2px 0 0;
-  line-height: 1.5;
-}
-
-.uh-hero-title {
-  font-size: 14px;
+  align-items: baseline;
+  gap: 6px 24px;
+  max-width: 860px;
+  margin: 4px 0 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
-.uh-hero-cta {
-  font-size: 15px;
+.uh-byline > span:first-child {
+  flex: 1 1 380px;
 }
 
-.uh-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.uh-byline-name {
+  color: var(--text-strong);
+  font-weight: 600;
 }
 
 /* ===== FLÖDESDIAGRAM ===== */
@@ -219,29 +190,37 @@
   scroll-margin-top: 16px;
 }
 
-/* Kortet sticker ut: vänsterkant och svag gradient i accentfärgen */
+/* Foto och fakta till vänster, text till höger. Inget kort runt. */
 .uh-about {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  max-width: 760px;
-  box-sizing: border-box;
-  /* Fast andel accent så att texten håller kontrasten i alla teman */
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 10%, var(--surface)),
-    var(--surface) 60%
-  );
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: 12px;
-  padding: 20px 22px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 32px;
+  max-width: 900px;
+  margin-top: 16px;
+}
+
+.uh-facts {
+  margin: 18px 0 0;
+}
+
+.uh-facts div + div {
+  margin-top: 12px;
+}
+
+.uh-facts dt {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.uh-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
 }
 
 .uh-about-body {
-  flex: 1 1 auto;
-  min-width: 0;
+  max-width: 62ch;
 }
 
 .uh-about p {
@@ -250,33 +229,46 @@
 }
 
 .uh-about p + p {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
+/* Externa länkar: understruken text med pil */
 .uh-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
+  gap: 6px 20px;
+}
+
+.uh-about .uh-links {
+  margin-top: 20px;
 }
 
 .uh-link {
-  display: inline-block;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 14px;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.uh-link svg {
+  flex: 0 0 auto;
+  transition: transform 0.15s ease;
 }
 
 .uh-link:hover,
 .uh-link:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-ring);
+  text-decoration-color: currentColor;
+}
+
+.uh-link:hover svg,
+.uh-link:focus-visible svg {
+  transform: translate(2px, -2px);
 }
 
 /* ===== SURFPLATTA (≤ 1024px): flödet blir vertikalt ===== */
@@ -308,6 +300,25 @@
   .flow-arrow-down {
     display: block;
   }
+
+  .uh-about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .uh-about-side {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .uh-about-side .uh-avatar-lg {
+    --uh-avatar-size: 140px;
+  }
+
+  .uh-facts {
+    margin-top: 0;
+  }
 }
 
 /* ===== MOBIL (≤ 640px) ===== */
@@ -320,10 +331,16 @@
     padding: 12px 10px;
   }
 
-  .uh-about {
-    flex-direction: column;
+  .uh-about-side {
     gap: 14px;
-    padding: 16px 14px 16px 16px;
+  }
+
+  .uh-about-side .uh-avatar-lg {
+    --uh-avatar-size: 96px;
+  }
+
+  .uh-facts div + div {
+    margin-top: 8px;
   }
 
   .uh-stack {
@@ -337,38 +354,5 @@
 
   .uh-chip {
     white-space: normal;
-  }
-
-  /* Presentationskortet: avatar + text på första raden, knappar på andra */
-  .uh-hero {
-    padding: 14px;
-    gap: 12px 14px;
-  }
-
-  .uh-hero .uh-avatar {
-    --uh-avatar-size: 44px;
-    align-self: flex-start;
-  }
-
-  .uh-hero-text {
-    flex-basis: 0;
-  }
-
-  .uh-hero-actions {
-    flex-basis: 100%;
-  }
-
-  .uh-hero-actions .btn {
-    flex: 1 1 0;
-  }
-
-  /* Chipsen fyller raden, två per rad, och radbryter */
-  .uh-links li {
-    flex: 1 1 calc(50% - 5px);
-  }
-
-  .uh-link {
-    display: block;
-    text-align: center;
   }
 }

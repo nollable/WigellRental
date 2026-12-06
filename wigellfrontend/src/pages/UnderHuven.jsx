@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   Cloud,
   Coffee,
   Database,
@@ -12,8 +13,12 @@ import {
   Workflow,
 } from 'lucide-react'
 import DevAvatar from '../components/DevAvatar'
-import OpenToWorkPill from '../components/OpenToWorkPill'
-import { devProfile, devLinks, externalLinkProps } from '../data/devProfile'
+import {
+  devFacts,
+  devProfile,
+  devLinks,
+  externalLinkProps,
+} from '../data/devProfile'
 import '../styles/UnderHuven.css'
 
 const requestFlow = [
@@ -94,6 +99,16 @@ const arrowProps = { size: 26, strokeWidth: 2.4 }
 // Länkarna i "Vem har byggt det här?". Lägg till fler i devLinks (data/devProfile.js).
 const aboutLinks = [devLinks.repo, devLinks.github, devLinks.linkedin]
 
+// Understruken textlänk med en liten pil som visar att den öppnas externt
+function ExternalLink({ link }) {
+  return (
+    <a className="uh-link" href={link.href} {...externalLinkProps}>
+      {link.label}
+      <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
+    </a>
+  )
+}
+
 function Flow({ steps }) {
   return (
     <div className="flow">
@@ -142,41 +157,25 @@ export default function UnderHuven() {
     <div className="page-fade under-huven">
       <h1>Under huven</h1>
 
-      <section className="uh-hero" aria-label="Om utvecklaren">
-        <DevAvatar />
-        <div className="uh-hero-text">
-          <div className="uh-hero-head">
-            <strong className="uh-hero-name">{devProfile.name}</strong>
-            <OpenToWorkPill />
-          </div>
-          <p className="uh-hero-title">{devProfile.fullTitle}</p>
-          <p className="uh-hero-cta">{devProfile.cta}</p>
-        </div>
-        <div className="uh-hero-actions">
-          <a
-            className="btn btn-primary"
-            href={devLinks.linkedin.href}
-            {...externalLinkProps}
-          >
-            {devLinks.linkedin.label}
+      <p className="uh-byline">
+        <span>
+          Byggt och driftat av{' '}
+          <a className="uh-byline-name" href="#om-mig">
+            {devProfile.name}
           </a>
-          <a
-            className="btn btn-ghost"
-            href={devLinks.github.href}
-            {...externalLinkProps}
-          >
-            {devLinks.github.label}
-          </a>
-        </div>
-      </section>
+          , systemutvecklare. {devProfile.seeking} inom backend, fullstack,
+          frontend eller infra.
+        </span>
+        <span className="uh-links">
+          <ExternalLink link={devLinks.linkedin} />
+          <ExternalLink link={devLinks.github} />
+        </span>
+      </p>
 
       <p className="uh-intro">
         WigellRentals körs inte i något stort moln, utan på en Raspberry Pi
         (ARM64) hemma. Allt startas med Docker Compose, en container var för
         nginx/frontend, Spring Boot och MySQL. Så här hänger det ihop:
-      </p>
-      <p className="uh-intro">
-        Byggt och drivet av mig, <a href="#om-mig">mer om mig längst ner</a>.
       </p>
 
       <h2>Vägen för ett anrop</h2>
@@ -209,7 +208,17 @@ export default function UnderHuven() {
 
       <h2 id="om-mig">Vem har byggt det här?</h2>
       <section className="uh-about" aria-labelledby="om-mig">
-        <DevAvatar size="lg" />
+        <div className="uh-about-side">
+          <DevAvatar size="lg" />
+          <dl className="uh-facts">
+            {devFacts.map(fact => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <div className="uh-about-body">
           <p>
             Jag heter Andreas och är systemutvecklare med Java/Spring Boot och
@@ -225,15 +234,11 @@ export default function UnderHuven() {
             Allt når jag säkert utifrån via Tailscale, där en egen nod hemma
             fungerar som subnet router in till nätverket.
           </p>
-          <ul className="uh-links">
+          <p className="uh-links">
             {aboutLinks.map(link => (
-              <li key={link.label}>
-                <a className="uh-link" href={link.href} {...externalLinkProps}>
-                  {link.label}
-                </a>
-              </li>
+              <ExternalLink key={link.label} link={link} />
             ))}
-          </ul>
+          </p>
         </div>
       </section>
     </div>

@@ -2,11 +2,18 @@
 // kontaktkort. Ändra här så uppdateras alla ställen.
 export const devProfile = {
   name: 'Andreas',
-  initial: 'A',
   title: 'Systemutvecklare',
-  fullTitle: 'Systemutvecklare, Java & C#/.NET',
-  cta: 'Söker roll inom backend, fullstack, frontend eller DevOps/infra i Stockholm. Hör gärna av dig!',
+  photo: '/images/andreas.jpg',
+  seeking: 'Söker jobb i Stockholm',
 }
+
+// Korta fakta bredvid texten i "Vem har byggt det här?"
+export const devFacts = [
+  { label: 'Jobbar med', value: 'Java/Spring Boot, C#/.NET, React' },
+  { label: 'Tidigare', value: 'Automation, PLC och industrirobotar' },
+  { label: 'Hemma', value: 'Raspberry Pi, Home Assistant, Tailscale' },
+  { label: 'Härnäst', value: 'Kubernetes (k3s)' },
+]
 
 export const devLinks = {
   linkedin: {
